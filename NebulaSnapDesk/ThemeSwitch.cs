@@ -37,7 +37,8 @@ namespace NebulaSnapDesk
             Height = showLabels ? 40 : 32;
             if (!showLabels)
                 Width = 3 * (Height - Frame) + Frame;
-            CornerRadius = new CornerRadius(Height / 2);
+            // Tepsi menüsünde köşeler kart (7) ve satırlarla (6) aynıdır; pencerede tam yuvarlaktır.
+            CornerRadius = new CornerRadius(showLabels ? 7 : Height / 2);
             BorderThickness = new Thickness(1);
             Padding = new Thickness(3);
             SetResourceReference(BackgroundProperty, "InputBackground");
@@ -46,7 +47,7 @@ namespace NebulaSnapDesk
             var grid = new Grid();
             for (int i = 0; i < 3; i++)
                 grid.ColumnDefinitions.Add(new ColumnDefinition());
-            thumb = new Border { CornerRadius = new CornerRadius((Height - Frame) / 2), RenderTransform = offset };
+            thumb = new Border { CornerRadius = new CornerRadius(showLabels ? 6 : (Height - Frame) / 2), RenderTransform = offset };
             thumb.SetResourceReference(BackgroundProperty, "AccentBrush");
             grid.Children.Add(thumb);
 

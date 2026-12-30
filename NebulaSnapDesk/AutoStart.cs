@@ -9,7 +9,7 @@ namespace NebulaSnapDesk
     {
         public const string TrayArgument = "--tray";
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        private const string ValueName = "NebulaSnapDesk", OldValueName = "NebulaSimplePhotoEditor";
+        private const string ValueName = "NebulaSnapDesk";
 
         private static string Command => $"\"{Environment.ProcessPath}\" {TrayArgument}";
 
@@ -31,18 +31,13 @@ namespace NebulaSnapDesk
                 key.DeleteValue(ValueName, throwOnMissingValue: false);
         }
 
-        /// <summary>Uygulama taşındıysa kayıttaki yolu güncel tutar; eski addaki kaydı yeni ada çevirir.</summary>
+        /// <summary>Uygulama taşındıysa kayıttaki yolu güncel tutar.</summary>
         public static void RefreshPath()
         {
             try
             {
                 using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
-                if (key?.GetValue(OldValueName) is string)
-                {
-                    key.SetValue(ValueName, Command);
-                    key.DeleteValue(OldValueName);
-                }
-                else if (key?.GetValue(ValueName) is string value && value != Command)
+                if (key?.GetValue(ValueName) is string value && value != Command)
                     key.SetValue(ValueName, Command);
             }
             catch

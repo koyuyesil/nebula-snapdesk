@@ -53,7 +53,5 @@ namespace NebulaSnapDesk
         [DllImport("dwmapi.dll")]
         public static extern int DwmGetWindowAttribute(IntPtr hWnd, int attribute, out int value, int size);
 
-        [DllImport("user32.dll")]
-        public static extern bool DestroyIcon(IntPtr hIcon);
     }
 }

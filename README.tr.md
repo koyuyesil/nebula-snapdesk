@@ -74,4 +74,4 @@ dotnet run --project NebulaSnapDesk
 dotnet test
 ```
 
-Ayarlar `%AppData%\NebulaSnapDesk\settings.json` dosyasında saklanır. Eski Nebula Simple Photo Editor ayarları ilk açılışta kopyalanır. Nebula uygulamalarının ortak görünümü [docs/DESIGN.md](docs/DESIGN.md) dosyasındadır. Yeni dil eklemek için `Localization/Strings.resx` dosyasını `Strings.<kod>.resx` adıyla çevirin; kodu `Loc.Languages` listesine, düğmesini `MainWindow.xaml` içindeki ayarlara ekleyin.
+Ayarlar `%AppData%\NebulaSnapDesk\settings.json` dosyasında saklanır. Nebula uygulamalarının ortak görünümü [docs/DESIGN.md](docs/DESIGN.md) dosyasındadır. Yeni dil eklemek için `Localization/Strings.resx` dosyasını `Strings.<kod>.resx` adıyla çevirin; kodu `Loc.Languages` listesine, düğmesini `MainWindow.xaml` içindeki ayarlara ekleyin.

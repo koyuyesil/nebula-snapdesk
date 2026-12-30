@@ -32,6 +32,7 @@ tasarlanır. Bu kural bağımsızdır; başka bir görev tepsi menüsüne dokund
 - **Seçim listesi (ör. mod / seçenek seçimi):** ayrı bir kartta, gerekirse kaydırılabilir (ince, yuvarlatılmış
   kaydırma çubuğu). Seçili öğe dolu, yuvarlatılmış bir zeminle ve solunda küçük nokta (•) ile işaretlenir;
   seçili olmayanlarda ikon kutusu yerine boşluk bırakılır, hizalama korunur.
+- **Tema anahtarı:** menüde kartlarla aynı köşeli stildedir (dış 7 px, seçili bölüm 6 px); pencerede yuvarlak kalır.
 - **Alt eylem çubuğu:** menünün en altında, sağa yaslı, yalnızca ikondan oluşan kare butonlar
   (~32×32 px, yuvarlatılmış, ince kenarlıklı) — ör. Ayarlar ⚙, Güncelle ⭳, Çıkış ⏻. Her birinde `ToolTip` olur.
 

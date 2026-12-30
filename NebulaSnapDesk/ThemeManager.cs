@@ -41,30 +41,7 @@ namespace NebulaSnapDesk
         /// <summary>NEBULA_DATA ortam değişkeni denemelerin kullanıcı ayarlarına dokunmamasını sağlar.</summary>
         private static readonly string FilePath = Path.Combine(
             Environment.GetEnvironmentVariable("NEBULA_DATA") ??
-            ImportOld(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)), "settings.json");
-
-        /// <summary>
-        /// Uygulamanın adı değişti: yeni ayar dosyası yoksa eskisi kopyalanır. Eski sürüm hâlâ kurulu
-        /// olabileceği için eski dosya yerinde kalır.
-        /// </summary>
-        internal static string ImportOld(string root)
-        {
-            string folder = Path.Combine(root, "NebulaSnapDesk");
-            string old = Path.Combine(root, "NebulaSimplePhotoEditor", "settings.json"), current = Path.Combine(folder, "settings.json");
-            try
-            {
-                if (File.Exists(old) && !File.Exists(current))
-                {
-                    Directory.CreateDirectory(folder);
-                    File.Copy(old, current);
-                }
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // Aktarılamazsa varsayılan ayarlarla açılır.
-            }
-            return folder;
-        }
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NebulaSnapDesk"), "settings.json");
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {

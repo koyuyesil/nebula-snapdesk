@@ -8,6 +8,7 @@
     <UseWPF>true</UseWPF>
     <!-- .NET 10 Desktop Runtime bilgisayarda kurulu olmalıdır; programla birlikte dağıtılmaz. -->
     <SelfContained>false</SelfContained>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>Nebula SnapDesk</Product>
     <Description>Photo editor, clipboard and screenshots for Office</Description>
     <NeutralLanguage>en</NeutralLanguage>
@@ -32,6 +33,7 @@
 
   <ItemGroup>
     <Resource Include="Resources\no_image.png" />
+    <Resource Include="app.ico" />
     <Resource Include="..\licenses\*.txt" LinkBase="licenses" />
   </ItemGroup>
 
