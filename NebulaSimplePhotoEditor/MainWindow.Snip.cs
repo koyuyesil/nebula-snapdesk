@@ -136,14 +136,7 @@ namespace NebulaSimplePhotoEditor
                 return;
 
             ExitMode();
-            undoHistory.Clear();
-            redoHistory.Clear();
-            current = bitmap;
-            savedVersion = null;            // kaydedilmemiş
-            currentPath = null;
-            untitledName = name;
-            imageFiles = new List<string>();
-            currentIndex = -1;
+            document = ImageDocument.Untitled(bitmap, name);
             imageControl.Source = bitmap;
             FitWindowToImage(keepCenter: false);
             UpdateUi();

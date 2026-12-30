@@ -29,21 +29,12 @@ namespace NebulaSimplePhotoEditor
         private const double SideBarWidth = 64;
         private const double TopBarHeight = 54;
         private const double BottomBarHeight = 56;
-        private const int MaxHistory = 30;
 
         private enum EditMode { None, Crop, Resize, Perspective, Markup }
 
-        // Görüntü durumu
-        private BitmapSource? current;
-        private BitmapSource? savedVersion;
-        private string? currentPath;
-        private string? untitledName;      // kaydedilmemiş ekran alıntısı / panodan yapıştırılan resmin adı
-        private readonly List<BitmapSource> undoHistory = new();
-        private readonly List<BitmapSource> redoHistory = new();
-
-        // Klasördeki diğer resimler (sol/sağ ok ile gezinme)
-        private List<string> imageFiles = new();
-        private int currentIndex = -1;
+        // Etkin belge ve gösterilen pikselleri
+        private ImageDocument? document;
+        private BitmapSource? current => document?.Current;
 
         // Görünüm durumu
         private double zoom = 1;
@@ -81,8 +72,8 @@ namespace NebulaSimplePhotoEditor
         private bool exitRequested;
 
         private bool HasImage => current != null;
-        private string DisplayName => currentPath != null ? Path.GetFileName(currentPath) : untitledName ?? "";
-        private bool IsDirty => current != null && !ReferenceEquals(current, savedVersion);
+        private string DisplayName => document?.DisplayName ?? "";
+        private bool IsDirty => document?.IsDirty == true;
         private BitmapSource? Displayed => imageControl.Source as BitmapSource;
 
         public MainWindow()
@@ -113,8 +104,7 @@ namespace NebulaSimplePhotoEditor
         private void ShowPlaceholder()
         {
             imageControl.Source = null;
-            current = null;
-            savedVersion = null;
+            document = null;
             if (!isMaximized)
             {
                 Rect workArea = SystemParameters.WorkArea;
@@ -130,15 +120,13 @@ namespace NebulaSimplePhotoEditor
             {
                 BitmapSource bitmap = ImageProcessor.Load(path);
                 ExitMode();
-                undoHistory.Clear();
-                redoHistory.Clear();
-                current = bitmap;
-                savedVersion = bitmap;
-                currentPath = path;
-                untitledName = null;
+                ImageDocument? previous = document;
+                document = ImageDocument.FromFile(bitmap, path);
                 imageControl.Source = bitmap;
-                if (rebuildList)
-                    BuildFileList(path);
+                if (rebuildList || previous == null)
+                    document.LoadFolder();
+                else
+                    document.ShareFolder(previous);
                 FitWindowToImage(keepCenter: false);
                 UpdateUi();
             }
@@ -146,18 +134,6 @@ namespace NebulaSimplePhotoEditor
             {
                 MessageDialog.Show(this, Loc.F("Msg_LoadFailed", ex.Message), Loc.T("Msg_Error"), MessageBoxImage.Error);
             }
-        }
-
-        private void BuildFileList(string path)
-        {
-            string? folder = Path.GetDirectoryName(path);
-            if (folder == null)
-                return;
-            imageFiles = Directory.EnumerateFiles(folder)
-                .Where(ImageProcessor.IsSupported)
-                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-                .ToList();
-            currentIndex = imageFiles.FindIndex(f => string.Equals(f, path, StringComparison.OrdinalIgnoreCase));
         }
 
         private void ShowOpenDialog()
@@ -170,8 +146,8 @@ namespace NebulaSimplePhotoEditor
             {
                 Filter = $"{Loc.T("File_Images")} ({extensions})|{extensions}|{Loc.T("File_All")} (*.*)|*.*"
             };
-            if (currentPath != null)
-                dialog.InitialDirectory = Path.GetDirectoryName(currentPath);
+            if (document?.FilePath is { } openPath)
+                dialog.InitialDirectory = Path.GetDirectoryName(openPath);
 
             if (dialog.ShowDialog(this) == true)
                 OpenFile(dialog.FileName);
@@ -179,10 +155,11 @@ namespace NebulaSimplePhotoEditor
 
         private bool SaveAs()
         {
-            if (current == null)
+            if (document == null)
                 return false;
 
-            string name = currentPath != null ? Path.GetFileNameWithoutExtension(currentPath) + Loc.T("File_EditedSuffix") : untitledName ?? Loc.T("File_DefaultName");
+            string? currentPath = document.FilePath;
+            string name = currentPath != null ? Path.GetFileNameWithoutExtension(currentPath) + Loc.T("File_EditedSuffix") : document.UntitledName ?? Loc.T("File_DefaultName");
             string ext = currentPath != null ? Path.GetExtension(currentPath).ToLowerInvariant() : ".png";
             var dialog = new SaveFileDialog
             {
@@ -205,11 +182,9 @@ namespace NebulaSimplePhotoEditor
 
             try
             {
-                ImageProcessor.Save(current, dialog.FileName);
-                savedVersion = current;
-                currentPath = dialog.FileName;
-                untitledName = null;
-                BuildFileList(dialog.FileName);
+                ImageProcessor.Save(document.Current, dialog.FileName);
+                document.MarkSaved(dialog.FileName);
+                document.LoadFolder();
                 UpdateUi();
                 return true;
             }
@@ -236,10 +211,9 @@ namespace NebulaSimplePhotoEditor
 
         private void Navigate(int direction)
         {
-            if (mode != EditMode.None || imageFiles.Count < 2 || !ConfirmDiscardChanges())
+            if (mode != EditMode.None || document is not { FolderFiles.Count: >= 2 } || !ConfirmDiscardChanges())
                 return;
-            currentIndex = (currentIndex + direction + imageFiles.Count) % imageFiles.Count;
-            OpenFile(imageFiles[currentIndex], rebuildList: false);
+            OpenFile(document.MoveInFolder(direction), rebuildList: false);
         }
 
         #endregion
@@ -248,44 +222,32 @@ namespace NebulaSimplePhotoEditor
 
         private void ApplyEdit(BitmapSource result, bool refit)
         {
-            if (current == null)
+            if (document == null)
                 return;
-            undoHistory.Add(current);
-            if (undoHistory.Count > MaxHistory)
-                undoHistory.RemoveAt(0);
-            redoHistory.Clear();
-            ShowEdited(result, refit);
+            document.Apply(result);
+            ShowCurrent(refit);
         }
 
-        private void ShowEdited(BitmapSource bitmap, bool refit)
+        /// <summary>Etkin belgenin piksellerini sahnede gösterir.</summary>
+        private void ShowCurrent(bool refit)
         {
-            current = bitmap;
-            imageControl.Source = bitmap;
+            imageControl.Source = current;
             if (refit)
                 FitWindowToImage(keepCenter: true);
             UpdateUi();
         }
 
-        private void Undo()
-        {
-            if (current == null || undoHistory.Count == 0 || isBusy)
-                return;
-            ExitMode();
-            BitmapSource previous = undoHistory[^1];
-            undoHistory.RemoveAt(undoHistory.Count - 1);
-            redoHistory.Add(current);
-            ShowEdited(previous, SizeDiffers(previous, current));
-        }
+        private void Undo() => StepHistory(d => d.CanUndo, d => d.Undo());
+        private void Redo() => StepHistory(d => d.CanRedo, d => d.Redo());
 
-        private void Redo()
+        private void StepHistory(Func<ImageDocument, bool> canStep, Func<ImageDocument, bool> step)
         {
-            if (current == null || redoHistory.Count == 0 || isBusy)
+            if (document == null || isBusy || !canStep(document))
                 return;
             ExitMode();
-            BitmapSource next = redoHistory[^1];
-            redoHistory.RemoveAt(redoHistory.Count - 1);
-            undoHistory.Add(current);
-            ShowEdited(next, SizeDiffers(next, current));
+            BitmapSource before = document.Current;
+            step(document);
+            ShowCurrent(SizeDiffers(before, document.Current));
         }
 
         private static bool SizeDiffers(BitmapSource a, BitmapSource b) =>
@@ -841,8 +803,8 @@ namespace NebulaSimplePhotoEditor
         {
             bool has = HasImage;
             btnSave.IsEnabled = has;
-            btnUndo.IsEnabled = undoHistory.Count > 0;
-            btnRedo.IsEnabled = redoHistory.Count > 0;
+            btnUndo.IsEnabled = document?.CanUndo == true;
+            btnRedo.IsEnabled = document?.CanRedo == true;
             btnRotateLeft.IsEnabled = has;
             btnRotateRight.IsEnabled = has;
             btnFlip.IsEnabled = has;
@@ -880,7 +842,7 @@ namespace NebulaSimplePhotoEditor
                 return;
             }
             string fileName = DisplayName;
-            string position = imageFiles.Count > 1 && currentIndex >= 0 ? $"   ·   {currentIndex + 1}/{imageFiles.Count}" : "";
+            string position = document is { FolderFiles.Count: > 1, FolderIndex: >= 0 } d ? $"   ·   {d.FolderIndex + 1}/{d.FolderFiles.Count}" : "";
             infoText.Text = $"{(IsDirty ? "• " : "")}{fileName}   ·   {current.PixelWidth} × {current.PixelHeight}   ·   {Loc.Percent(zoom * 100)}{position}";
         }
 
