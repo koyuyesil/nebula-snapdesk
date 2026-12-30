@@ -66,6 +66,22 @@ public class ImageDocumentTests
     }
 
     [Fact]
+    public void Editing_notifies_the_tab_and_resets_view_and_thumbnail()
+    {
+        var doc = ImageDocument.FromFile(Bitmap(), @"C:\x\a.png");
+        doc.View = (2, default);
+        BitmapSource before = doc.Thumbnail;
+        Assert.Same(before, doc.Thumbnail);
+        Assert.True(before.IsFrozen);
+        int notified = 0;
+        doc.PropertyChanged += (_, _) => notified++;
+        doc.Apply(Bitmap());
+        Assert.Equal(1, notified);
+        Assert.Null(doc.View);
+        Assert.NotSame(before, doc.Thumbnail);
+    }
+
+    [Fact]
     public void Folder_navigation_wraps_around()
     {
         DirectoryInfo dir = Directory.CreateTempSubdirectory("nebula");

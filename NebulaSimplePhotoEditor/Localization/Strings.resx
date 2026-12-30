@@ -49,7 +49,7 @@
   <data name="Help_EditTools" xml:space="preserve"><value>Crop · perspective · resize · enhance</value></data>
   <data name="Help_File" xml:space="preserve"><value>File</value></data>
   <data name="Help_FitActual" xml:space="preserve"><value>Fit / 100%</value></data>
-  <data name="Help_Folder" xml:space="preserve"><value>Previous / next in folder</value></data>
+  <data name="Help_Folder" xml:space="preserve"><value>Previous / next image or tab</value></data>
   <data name="Help_FullScreen" xml:space="preserve"><value>Full screen</value></data>
   <data name="Help_FullScreenKeys" xml:space="preserve"><value>F11 · double-click frame</value></data>
   <data name="Help_MarkTools" xml:space="preserve"><value>Pen · highlighter · eraser</value></data>
@@ -87,7 +87,7 @@
   <data name="Msg_Error" xml:space="preserve"><value>Error</value></data>
   <data name="Msg_InvalidQuad" xml:space="preserve"><value>The corners do not form a valid quadrilateral. Place them on the four corners of the document.</value></data>
   <data name="Msg_InvalidSize" xml:space="preserve"><value>Enter a valid size (1 - 30000 px).</value></data>
-  <data name="Msg_LoadFailed" xml:space="preserve"><value>Could not open the image:
+  <data name="Msg_LoadFailed" xml:space="preserve"><value>Could not open:
 {0}</value></data>
   <data name="Msg_OperationFailed" xml:space="preserve"><value>The operation failed:
 {0}</value></data>
@@ -97,7 +97,7 @@
 {0}</value></data>
   <data name="Msg_SnipFailed" xml:space="preserve"><value>Could not take the screenshot:
 {0}</value></data>
-  <data name="Msg_Unsaved" xml:space="preserve"><value>There are unsaved changes. Do you want to save them?</value></data>
+  <data name="Msg_Unsaved" xml:space="preserve"><value>“{0}” has unsaved changes. Do you want to save it?</value></data>
   <data name="Perspective_Apply" xml:space="preserve"><value>Fix (Enter)</value></data>
   <data name="Perspective_Detect" xml:space="preserve"><value>Auto-detect</value></data>
   <data name="Perspective_DetectTip" xml:space="preserve"><value>Detect the document edges automatically</value></data>
@@ -187,4 +187,11 @@
   <data name="Tray_Open" xml:space="preserve"><value>Open image…</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Settings (A)</value></data>
   <data name="Tray_Show" xml:space="preserve"><value>Show Nebula</value></data>
+  <data name="Tab_List" xml:space="preserve"><value>All tabs</value></data>
+  <data name="Tab_Close" xml:space="preserve"><value>Close tab (Ctrl+W)</value></data>
+  <data name="Busy_Open" xml:space="preserve"><value>Opening {0} / {1}…</value></data>
+  <data name="Help_Tabs" xml:space="preserve"><value>Next tab / close tab</value></data>
+  <data name="Msg_UnsavedMany" xml:space="preserve"><value>{0} images have unsaved changes.</value></data>
+  <data name="Dialog_Review" xml:space="preserve"><value>Review each</value></data>
+  <data name="Dialog_DiscardAll" xml:space="preserve"><value>Discard all</value></data>
 </root>

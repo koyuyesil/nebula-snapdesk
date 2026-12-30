@@ -92,6 +92,38 @@
             </Setter>
         </Style>
 
+        <!-- Sekme; etkin belge (IsActive) dolu zemin ve vurgu renginde kenarlıkla gösterilir -->
+        <Style x:Key="TabButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource ChromeSecondary}" />
+            <Setter Property="Margin" Value="0,1,5,1" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="600" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="bg" Background="{DynamicResource InputBackground}" CornerRadius="8"
+                                    BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1" />
+                            <Border x:Name="overlay" Background="Transparent" CornerRadius="8" />
+                            <ContentPresenter Margin="6,0,4,0" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource ChromePressed}" />
+                                <Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ChromeForeground}" />
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="overlay" Property="Background" Value="{DynamicResource ChromeHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Vurgu renkli (uygula) butonu -->
         <Style x:Key="AccentToolButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
             <Setter Property="Background" Value="{DynamicResource AccentBrush}" />

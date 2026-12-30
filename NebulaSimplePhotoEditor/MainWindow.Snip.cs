@@ -79,7 +79,7 @@ namespace NebulaSimplePhotoEditor
             BitmapSource? result = null;
             try
             {
-                ExitMode();
+                LeaveMode();
                 settingsPopup.IsOpen = false;
                 snipPopup.IsOpen = false;
                 if (IsVisible)
@@ -127,19 +127,12 @@ namespace NebulaSimplePhotoEditor
             return VisualTreeHelper.GetDpi(this).DpiScaleX;
         }
 
-        /// <summary>Kaydedilmemiş yeni bir resim yükler (ekran alıntısı, panodan yapıştırma).</summary>
+        /// <summary>Kaydedilmemiş yeni bir resmi kendi sekmesinde açar (ekran alıntısı, panodan yapıştırma).</summary>
         private void LoadUntitled(BitmapSource bitmap, string name, bool copyToClipboard)
         {
             if (copyToClipboard)
                 TrySetClipboard(bitmap);
-            if (!ConfirmDiscardChanges())
-                return;
-
-            ExitMode();
-            document = ImageDocument.Untitled(bitmap, name);
-            imageControl.Source = bitmap;
-            FitWindowToImage(keepCenter: false);
-            UpdateUi();
+            AddDocuments([ImageDocument.Untitled(bitmap, name)]);
             ShowToast(copyToClipboard
                 ? Loc.T("Toast_SnipCopied")
                 : Loc.T("Toast_Pasted"));
@@ -175,15 +168,13 @@ namespace NebulaSimplePhotoEditor
             return false;
         }
 
-        private void PasteFromClipboard()
+        private async void PasteFromClipboard()
         {
             try
             {
                 if (Clipboard.ContainsFileDropList())
                 {
-                    string? file = Clipboard.GetFileDropList().Cast<string>().FirstOrDefault(ImageProcessor.IsSupported);
-                    if (file != null && ConfirmDiscardChanges())
-                        OpenFile(file);
+                    await OpenFilesAsync(Clipboard.GetFileDropList().Cast<string>().Where(ImageProcessor.IsSupported).ToList());
                     return;
                 }
                 if (Clipboard.ContainsImage() && Clipboard.GetImage() is BitmapSource image)
@@ -295,6 +286,7 @@ namespace NebulaSimplePhotoEditor
                     ("Ctrl+S", Loc.T("Help_SaveAs")),
                     ("Ctrl+C / Ctrl+V", Loc.T("Help_CopyPaste")),
                     ("← / →", Loc.T("Help_Folder")),
+                    ("Ctrl+Tab / Ctrl+W", Loc.T("Help_Tabs")),
                 }),
                 (Loc.T("Help_Snip"), new[]
                 {

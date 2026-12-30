@@ -8,6 +8,7 @@ Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10)
 - **Boş ekran**: Resim yokken şeffaf, gradyanlı "SELECT IMAGE" yazısı (Gabriola); tıklayınca dosya seçilir, dosya sürüklenip bırakılabilir.
 - **Sol araç çubuğu**: Aç, farklı kaydet, geri al / yinele, sola / sağa döndür, yatay çevir.
 - **Üst şerit**: Görünüm ayarları (⚙), küçült, ekranı kapla, kapat pencere butonları.
+- **Sekmeler**: Birden çok resim seçilir, sürüklenir ya da yapıştırılırsa her biri kendi sekmesinde açılır; pencere boyutu sekmeler arasında sabit kalır. Ekran alıntıları da yeni sekmede açılır.
 - **Dil**: İngilizce (varsayılan) ve Türkçe; ayarlardan yeniden başlatmadan değiştirilir.
 - **Tema ve çerçeve**: Açık / koyu / sistem teması. Sistem modunda Windows'un açık/koyu ayarı ve vurgu rengi kullanılır, değişince anında uyar. Çerçeve: buzlu cam (arkası bulanık, temaya / vurgu rengine göre renkli; varsayılan), şeffaf, opak ya da siyah; saydamlık ayarlanabilir. Tam ekranda çerçeve her zaman opaktır. Ayarlar `%AppData%\NebulaSimplePhotoEditor\settings.json` dosyasında saklanır.
 - **Pencere resme uyar**: Yakınlaştırınca pencere büyür, uzaklaştırınca küçülür; görünen pencere en fazla ekran genişliğinin %80'i ve ekran yüksekliği kadar olur, sonrasında yakınlaştırma pencere içinde sürer.
@@ -41,6 +42,8 @@ Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10)
 | Sürükle (sol tuş) / orta tuş | Yakınlaştırılmış resmi kaydır |
 | F · Ctrl+0 / Ctrl+1 | Ekrana sığdır / gerçek boyut |
 | F11 · çerçeveye çift tık | Tam ekran ↔ pencere |
-| ← / → | Klasördeki önceki / sonraki resim |
+| ← / → | Klasördeki önceki / sonraki resim; birden çok sekmede önceki / sonraki sekme |
+| Ctrl+Tab / Ctrl+Shift+Tab | Sonraki / önceki sekme |
+| Ctrl+W · orta tık | Sekmeyi kapat |
 | Enter / Esc | Uygula / iptal |
 | F1 | Kısayol yardımı |

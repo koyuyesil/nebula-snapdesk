@@ -49,7 +49,7 @@
   <data name="Help_EditTools" xml:space="preserve"><value>Kırp · perspektif · boyut · renk</value></data>
   <data name="Help_File" xml:space="preserve"><value>Dosya</value></data>
   <data name="Help_FitActual" xml:space="preserve"><value>Sığdır / %100</value></data>
-  <data name="Help_Folder" xml:space="preserve"><value>Klasördeki önceki / sonraki</value></data>
+  <data name="Help_Folder" xml:space="preserve"><value>Önceki / sonraki resim ya da sekme</value></data>
   <data name="Help_FullScreen" xml:space="preserve"><value>Tam ekran</value></data>
   <data name="Help_FullScreenKeys" xml:space="preserve"><value>F11 · çerçeveye çift tık</value></data>
   <data name="Help_MarkTools" xml:space="preserve"><value>Kalem · vurgulayıcı · silgi</value></data>
@@ -87,7 +87,7 @@
   <data name="Msg_Error" xml:space="preserve"><value>Hata</value></data>
   <data name="Msg_InvalidQuad" xml:space="preserve"><value>Köşeler geçerli bir dörtgen oluşturmuyor. Köşeleri belgenin dört köşesine yerleştirin.</value></data>
   <data name="Msg_InvalidSize" xml:space="preserve"><value>Geçerli bir boyut girin (1 - 30000 px).</value></data>
-  <data name="Msg_LoadFailed" xml:space="preserve"><value>Resim yüklenemedi:
+  <data name="Msg_LoadFailed" xml:space="preserve"><value>Açılamadı:
 {0}</value></data>
   <data name="Msg_OperationFailed" xml:space="preserve"><value>İşlem başarısız:
 {0}</value></data>
@@ -97,7 +97,7 @@
 {0}</value></data>
   <data name="Msg_SnipFailed" xml:space="preserve"><value>Ekran alıntısı alınamadı:
 {0}</value></data>
-  <data name="Msg_Unsaved" xml:space="preserve"><value>Kaydedilmemiş değişiklikler var. Kaydetmek ister misiniz?</value></data>
+  <data name="Msg_Unsaved" xml:space="preserve"><value>“{0}” kaydedilmedi. Kaydetmek ister misiniz?</value></data>
   <data name="Perspective_Apply" xml:space="preserve"><value>Düzelt (Enter)</value></data>
   <data name="Perspective_Detect" xml:space="preserve"><value>Otomatik bul</value></data>
   <data name="Perspective_DetectTip" xml:space="preserve"><value>Belgenin kenarlarını otomatik algıla</value></data>
@@ -187,4 +187,11 @@
   <data name="Tray_Open" xml:space="preserve"><value>Resim aç…</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Ayarlar (A)</value></data>
   <data name="Tray_Show" xml:space="preserve"><value>Nebula'yı göster</value></data>
+  <data name="Tab_List" xml:space="preserve"><value>Tüm sekmeler</value></data>
+  <data name="Tab_Close" xml:space="preserve"><value>Sekmeyi kapat (Ctrl+W)</value></data>
+  <data name="Busy_Open" xml:space="preserve"><value>Açılıyor {0} / {1}…</value></data>
+  <data name="Help_Tabs" xml:space="preserve"><value>Sonraki sekme / sekmeyi kapat</value></data>
+  <data name="Msg_UnsavedMany" xml:space="preserve"><value>{0} resimde kaydedilmemiş değişiklikler var.</value></data>
+  <data name="Dialog_Review" xml:space="preserve"><value>Tek tek sor</value></data>
+  <data name="Dialog_DiscardAll" xml:space="preserve"><value>Hiçbirini kaydetme</value></data>
 </root>

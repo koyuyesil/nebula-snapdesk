@@ -89,13 +89,14 @@ namespace NebulaSimplePhotoEditor
             InitializeAppearance();
             InitializeTrayAndShortcuts();
             InitializeLanguage();
+            InitializeTabs();
             ShowPlaceholder();
 
-            Loaded += (_, _) =>
+            Loaded += async (_, _) =>
             {
-                string[] args = Environment.GetCommandLineArgs();
-                if (args.Length > 1 && File.Exists(args[1]))
-                    OpenFile(args[1]);
+                string[] files = Environment.GetCommandLineArgs().Skip(1).Where(File.Exists).ToArray();
+                if (files.Length > 0)
+                    await OpenFilesAsync(files);
             };
         }
 
@@ -114,43 +115,19 @@ namespace NebulaSimplePhotoEditor
             UpdateUi();
         }
 
-        private void OpenFile(string path, bool rebuildList = true)
+        private async void ShowOpenDialog()
         {
-            try
-            {
-                BitmapSource bitmap = ImageProcessor.Load(path);
-                ExitMode();
-                ImageDocument? previous = document;
-                document = ImageDocument.FromFile(bitmap, path);
-                imageControl.Source = bitmap;
-                if (rebuildList || previous == null)
-                    document.LoadFolder();
-                else
-                    document.ShareFolder(previous);
-                FitWindowToImage(keepCenter: false);
-                UpdateUi();
-            }
-            catch (Exception ex)
-            {
-                MessageDialog.Show(this, Loc.F("Msg_LoadFailed", ex.Message), Loc.T("Msg_Error"), MessageBoxImage.Error);
-            }
-        }
-
-        private void ShowOpenDialog()
-        {
-            if (!ConfirmDiscardChanges())
-                return;
-
             string extensions = string.Join(";", ImageProcessor.SupportedExtensions.Select(e => "*" + e));
             var dialog = new OpenFileDialog
             {
+                Multiselect = true,
                 Filter = $"{Loc.T("File_Images")} ({extensions})|{extensions}|{Loc.T("File_All")} (*.*)|*.*"
             };
             if (document?.FilePath is { } openPath)
                 dialog.InitialDirectory = Path.GetDirectoryName(openPath);
 
             if (dialog.ShowDialog(this) == true)
-                OpenFile(dialog.FileName);
+                await OpenFilesAsync(dialog.FileNames);
         }
 
         private bool SaveAs()
@@ -195,25 +172,31 @@ namespace NebulaSimplePhotoEditor
             }
         }
 
-        /// <summary>Kaydedilmemiş değişiklik varsa kullanıcıya sorar. Devam edilebilirse true döner.</summary>
-        private bool ConfirmDiscardChanges()
-        {
-            if (!IsDirty)
-                return true;
-
-            return MessageDialog.AskToSave(this, Loc.T("Msg_Unsaved")) switch
-            {
-                MessageBoxResult.Yes => SaveAs(),
-                MessageBoxResult.No => true,
-                _ => false
-            };
-        }
-
+        /// <summary>← / →: birden çok sekmede sekme değiştirir, tek resimde klasördeki komşu resme geçer.</summary>
         private void Navigate(int direction)
         {
-            if (mode != EditMode.None || document is not { FolderFiles.Count: >= 2 } || !ConfirmDiscardChanges())
+            if (mode != EditMode.None || isBusy)
                 return;
-            OpenFile(document.MoveInFolder(direction), rebuildList: false);
+            if (HasTabs)
+            {
+                NextTab(direction);
+                return;
+            }
+            if (document is not { FolderFiles.Count: >= 2 } || !ConfirmClose(document) || document.FolderFiles.Count == 0)
+                return;
+
+            string path = document.MoveInFolder(direction);
+            try
+            {
+                ImageDocument next = ImageDocument.FromFile(ImageProcessor.Load(path), path);
+                next.ShareFolder(document);
+                documents[documents.IndexOf(document)] = next;
+                ShowDocument(next, keepCenter: false);
+            }
+            catch (Exception ex)
+            {
+                MessageDialog.Show(this, Loc.F("Msg_LoadFailed", $"{Path.GetFileName(path)}: {ex.Message}"), Loc.T("Msg_Error"), MessageBoxImage.Error);
+            }
         }
 
         #endregion
@@ -259,10 +242,7 @@ namespace NebulaSimplePhotoEditor
                 return;
 
             BitmapSource source = current;
-            isBusy = true;
-            busyText.Text = message;
-            busyOverlay.Visibility = Visibility.Visible;
-            layoutGrid.IsEnabled = false;
+            BeginBusy(message);
             try
             {
                 BitmapSource result = await Task.Run(() => operation(source));
@@ -274,11 +254,24 @@ namespace NebulaSimplePhotoEditor
             }
             finally
             {
-                isBusy = false;
-                busyOverlay.Visibility = Visibility.Collapsed;
-                layoutGrid.IsEnabled = true;
-                UpdateUi();
+                EndBusy();
             }
+        }
+
+        private void BeginBusy(string message)
+        {
+            isBusy = true;
+            busyText.Text = message;
+            busyOverlay.Visibility = Visibility.Visible;
+            layoutGrid.IsEnabled = false;
+        }
+
+        private void EndBusy()
+        {
+            isBusy = false;
+            busyOverlay.Visibility = Visibility.Collapsed;
+            layoutGrid.IsEnabled = true;
+            UpdateUi();
         }
 
         #endregion
@@ -317,21 +310,21 @@ namespace NebulaSimplePhotoEditor
                 Rect workArea = SystemParameters.WorkArea;
                 double w = isMaximized ? workArea.Width : Width - 2 * Inset;
                 double h = isMaximized ? workArea.Height : Height - 2 * Inset;
-                return new Size(Math.Max(1, w - 2 * SideBarWidth), Math.Max(1, h - TopBarHeight - BottomBarHeight));
+                return new Size(Math.Max(1, w - 2 * SideBarWidth), Math.Max(1, h - TopInset - BottomBarHeight));
             }
         }
 
         /// <summary>Sahnenin sol üst köşesi, masaüstü koordinatında (DIP).</summary>
-        private Point StageOrigin => new(Left + Inset + SideBarWidth, Top + Inset + TopBarHeight);
+        private Point StageOrigin => new(Left + Inset + SideBarWidth, Top + Inset + TopInset);
 
         /// <summary>Pencere modunda sahnenin ulaşabileceği en büyük boyut.</summary>
-        private static Size MaxStageSize
+        private Size MaxStageSize
         {
             get
             {
                 Rect workArea = SystemParameters.WorkArea;
                 double maxVisibleW = Math.Min(workArea.Width, SystemParameters.PrimaryScreenWidth * MaxWindowWidthRatio);
-                return new Size(maxVisibleW - 2 * SideBarWidth, workArea.Height - TopBarHeight - BottomBarHeight);
+                return new Size(maxVisibleW - 2 * SideBarWidth, workArea.Height - TopInset - BottomBarHeight);
             }
         }
 
@@ -350,6 +343,8 @@ namespace NebulaSimplePhotoEditor
             BitmapSource? bmp = Displayed;
             if (bmp == null)
                 return new Size(EmptyStageWidth, EmptyStageHeight);
+            if (HasTabs)
+                return tabbedStage;
             var (sMin, sMax) = WindowScaleRange(bmp);
             double s = Math.Clamp(z, sMin, sMax);
             return new Size(Math.Round(bmp.PixelWidth * s), Math.Round(bmp.PixelHeight * s));
@@ -366,6 +361,8 @@ namespace NebulaSimplePhotoEditor
                 Size s = StageSize;
                 return Math.Min(s.Width / bmp.PixelWidth, s.Height / bmp.PixelHeight);
             }
+            if (HasTabs)
+                return Math.Min(1, Math.Min(tabbedStage.Width / bmp.PixelWidth, tabbedStage.Height / bmp.PixelHeight));
             return Math.Min(1, WindowScaleRange(bmp).Max);
         }
 
@@ -397,7 +394,7 @@ namespace NebulaSimplePhotoEditor
         private void SizeWindow(double stageWidth, double stageHeight, Point center)
         {
             double w = stageWidth + 2 * SideBarWidth + 2 * Inset;
-            double h = stageHeight + TopBarHeight + BottomBarHeight + 2 * Inset;
+            double h = stageHeight + TopInset + BottomBarHeight + 2 * Inset;
             SetWindowBounds(center.X - w / 2, center.Y - h / 2, w, h);
         }
 
@@ -405,8 +402,8 @@ namespace NebulaSimplePhotoEditor
         private void PlaceStage(Point stageOrigin, Size stageSize)
         {
             double w = stageSize.Width + 2 * SideBarWidth + 2 * Inset;
-            double h = stageSize.Height + TopBarHeight + BottomBarHeight + 2 * Inset;
-            SetWindowBounds(stageOrigin.X - Inset - SideBarWidth, stageOrigin.Y - Inset - TopBarHeight, w, h);
+            double h = stageSize.Height + TopInset + BottomBarHeight + 2 * Inset;
+            SetWindowBounds(stageOrigin.X - Inset - SideBarWidth, stageOrigin.Y - Inset - TopInset, w, h);
         }
 
         /// <summary>
@@ -842,7 +839,9 @@ namespace NebulaSimplePhotoEditor
                 return;
             }
             string fileName = DisplayName;
-            string position = document is { FolderFiles.Count: > 1, FolderIndex: >= 0 } d ? $"   ·   {d.FolderIndex + 1}/{d.FolderFiles.Count}" : "";
+            string position = HasTabs
+                ? $"   ·   {documents.IndexOf(document!) + 1}/{documents.Count}"
+                : document is { FolderFiles.Count: > 1, FolderIndex: >= 0 } d ? $"   ·   {d.FolderIndex + 1}/{d.FolderFiles.Count}" : "";
             infoText.Text = $"{(IsDirty ? "• " : "")}{fileName}   ·   {current.PixelWidth} × {current.PixelHeight}   ·   {Loc.Percent(zoom * 100)}{position}";
         }
 
@@ -1502,7 +1501,8 @@ namespace NebulaSimplePhotoEditor
 
         private bool IsOverPopup() =>
             (settingsPopup.IsOpen && settingsPopup.Child.IsMouseOver) ||
-            (snipPopup.IsOpen && snipPopup.Child.IsMouseOver);
+            (snipPopup.IsOpen && snipPopup.Child.IsMouseOver) ||
+            (tabListPopup.IsOpen && tabListPopup.Child.IsMouseOver);
 
         private void Window_MouseWheel(object sender, MouseWheelEventArgs e)
         {
@@ -1533,6 +1533,17 @@ namespace NebulaSimplePhotoEditor
             bool ctrl = (mods & ModifierKeys.Control) != 0;
             bool shift = (mods & ModifierKeys.Shift) != 0;
             bool plain = (mods & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) == 0;
+
+            // Sekme kısayolları her modda çalışır
+            if (ctrl && !helpOverlay.IsVisible && document != null && e.Key is (Key.Tab or Key.W))
+            {
+                e.Handled = true;
+                if (e.Key == Key.W)
+                    CloseDocument(document);
+                else
+                    NextTab(shift ? -1 : 1);
+                return;
+            }
 
             // Metin kutusunda yazarken yalnızca Enter/Esc'yi yakala
             if (Keyboard.FocusedElement is TextBox)
@@ -1614,13 +1625,11 @@ namespace NebulaSimplePhotoEditor
             e.Handled = true;
         }
 
-        private void Window_Drop(object sender, DragEventArgs e)
+        private async void Window_Drop(object sender, DragEventArgs e)
         {
             if (isBusy || e.Data.GetData(DataFormats.FileDrop) is not string[] files)
                 return;
-            string? file = files.FirstOrDefault(ImageProcessor.IsSupported);
-            if (file != null && ConfirmDiscardChanges())
-                OpenFile(file);
+            await OpenFilesAsync(files.Where(ImageProcessor.IsSupported));
         }
 
         private void Window_Closing(object? sender, CancelEventArgs e)
@@ -1639,7 +1648,7 @@ namespace NebulaSimplePhotoEditor
                 return;
             }
 
-            if (!ConfirmDiscardChanges())
+            if (!ConfirmCloseAll())
             {
                 e.Cancel = true;
                 exitRequested = false;

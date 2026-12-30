@@ -12,6 +12,32 @@
         DragOver="Window_DragOver" Drop="Window_Drop"
         Closing="Window_Closing">
 
+    <Window.Resources>
+        <!-- Sekme: küçük resim, ad, kaydedilmemiş noktası, kapat -->
+        <DataTemplate x:Key="TabTemplate">
+            <Button Style="{StaticResource TabButton}" Click="Tab_Click" MouseDown="Tab_MouseDown"
+                    ToolTip="{Binding TabToolTip}">
+                <DockPanel Width="156">
+                    <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="4" ClipToBounds="True"
+                            BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1" VerticalAlignment="Center">
+                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                    </Border>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE711;" FontSize="9"
+                            Width="22" Height="22" ToolTip="{l:T Tab_Close}" Click="TabClose_Click" />
+                    <Ellipse x:Name="dirtyDot" DockPanel.Dock="Right" Width="6" Height="6" Margin="4,0,2,0"
+                             Fill="{DynamicResource AccentBrush}" Visibility="Hidden" />
+                    <TextBlock Text="{Binding DisplayName}" Margin="8,0,0,0" FontSize="12" FontFamily="Segoe UI"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+            </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                    <Setter TargetName="dirtyDot" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
     <!-- Dış kenar boşluğu pencere gölgesine yer açar -->
     <Grid x:Name="rootGrid" Margin="24">
 
@@ -29,6 +55,7 @@
             <Grid x:Name="layoutGrid">
                 <Grid.RowDefinitions>
                     <RowDefinition x:Name="topRow" />
+                    <RowDefinition x:Name="tabRow" Height="0" />
                     <RowDefinition Height="*" />
                     <RowDefinition x:Name="bottomRow" />
                 </Grid.RowDefinitions>
@@ -156,8 +183,37 @@
                     </Border>
                 </Popup>
 
+                <!-- Sekme şeridi (yalnızca birden çok resim açıkken) -->
+                <DockPanel x:Name="tabStrip" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="12,0,12,6"
+                           Visibility="Collapsed">
+                    <Button x:Name="btnTabList" DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE70D;"
+                            Width="32" Height="32" FontSize="12" ToolTip="{l:T Tab_List}" Click="TabList_Click" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE710;"
+                            Width="32" Height="32" FontSize="13" Margin="4,1,1,1" ToolTip="{l:T Tool_Open}" Click="Open_Click" />
+                    <ScrollViewer x:Name="tabScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                  Focusable="False" PreviewMouseWheel="TabScroll_MouseWheel">
+                        <ItemsControl x:Name="tabItems" ItemTemplate="{StaticResource TabTemplate}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- Tüm sekmelerin listesi -->
+                <Popup x:Name="tabListPopup" PlacementTarget="{Binding ElementName=btnTabList}" Placement="Left"
+                       VerticalOffset="34" HorizontalOffset="40" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                    <Border Style="{StaticResource FloatingPanel}" Margin="16,4,8,16">
+                        <ScrollViewer MaxHeight="400" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl x:Name="tabListItems" ItemTemplate="{StaticResource TabTemplate}" Focusable="False" />
+                        </ScrollViewer>
+                    </Border>
+                </Popup>
+
                 <!-- Sol şerit: dosya ve düzenleme araçları -->
-                <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource FloatingPanel}"
+                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FloatingPanel}"
                         HorizontalAlignment="Center" VerticalAlignment="Top">
                     <StackPanel>
                         <Button x:Name="btnSnip" Style="{StaticResource ToolButton}" Content="&#xE8C6;"
@@ -189,7 +245,7 @@
                 </Border>
 
                 <!-- Sağ şerit: resim araçları -->
-                <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource FloatingPanel}"
+                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource FloatingPanel}"
                         HorizontalAlignment="Center" VerticalAlignment="Top">
                     <StackPanel>
                         <Button x:Name="btnCrop" Style="{StaticResource ToolButton}" Content="&#xE7A8;"
@@ -211,7 +267,7 @@
                 </Border>
 
                 <!-- Orta: resim sahnesi -->
-                <Border x:Name="stage" Grid.Row="1" Grid.Column="1" Background="{DynamicResource StageBackground}"
+                <Border x:Name="stage" Grid.Row="2" Grid.Column="1" Background="{DynamicResource StageBackground}"
                         CornerRadius="8" ClipToBounds="True"
                         SizeChanged="Stage_SizeChanged"
                         MouseDown="Stage_MouseDown" MouseMove="Stage_MouseMove" MouseUp="Stage_MouseUp">
@@ -333,7 +389,7 @@
                 </Border>
 
                 <!-- Kısa bilgi mesajı (ör. "Panoya kopyalandı") -->
-                <Border x:Name="toast" Grid.Row="1" Grid.Column="1" Style="{StaticResource FloatingPanel}"
+                <Border x:Name="toast" Grid.Row="2" Grid.Column="1" Style="{StaticResource FloatingPanel}"
                         HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12" Padding="14,7"
                         IsHitTestVisible="False" Opacity="0">
                     <!-- Uzun ipuçları dar pencerede kesilmesin, alt satıra geçsin -->
@@ -346,7 +402,7 @@
                 </Border>
 
                 <!-- Alt şerit -->
-                <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3">
+                <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3">
 
                     <!-- Bilgi çubuğu -->
                     <Border x:Name="infoPill" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"

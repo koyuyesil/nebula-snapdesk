@@ -29,6 +29,17 @@ namespace NebulaSimplePhotoEditor
             return dialog.result;
         }
 
+        /// <summary>Tek tek sor (Yes) / Hiçbirini kaydetme (No) / İptal (Cancel).</summary>
+        public static MessageBoxResult AskReviewUnsaved(Window? owner, string message)
+        {
+            var dialog = new MessageDialog(owner, message, "Nebula", MessageBoxImage.Question,
+                (Loc.T("Dialog_Review"), MessageBoxResult.Yes),
+                (Loc.T("Dialog_DiscardAll"), MessageBoxResult.No),
+                (Loc.T("Dialog_Cancel"), MessageBoxResult.Cancel));
+            dialog.ShowDialog();
+            return dialog.result;
+        }
+
         internal MessageDialog(Window? owner, string message, string title, MessageBoxImage image,
             params (string Text, MessageBoxResult Result)[] buttons)
         {
