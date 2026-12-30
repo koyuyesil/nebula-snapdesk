@@ -163,7 +163,7 @@
   <data name="Tool_Crop" xml:space="preserve"><value>Crop / aspect ratio (C)</value></data>
   <data name="Tool_Enhance" xml:space="preserve"><value>Enhance colors (E): whitens scanned paper, removes shadows, sharpens text</value></data>
   <data name="Tool_Fit" xml:space="preserve"><value>Fit to screen (F · Ctrl+0)</value></data>
-  <data name="Tool_Flip" xml:space="preserve"><value>Flip horizontally (H)</value></data>
+  <data name="Tool_Flip" xml:space="preserve"><value>Flip horizontally (H) · Ctrl: all tabs</value></data>
   <data name="Tool_Help" xml:space="preserve"><value>Keyboard shortcuts (F1)</value></data>
   <data name="Tool_Markup" xml:space="preserve"><value>Mark up (M): pen, highlighter, eraser · hold Shift for a straight line</value></data>
   <data name="Tool_Maximize" xml:space="preserve"><value>Maximize (F11 · double-click the frame)</value></data>
@@ -173,8 +173,8 @@
   <data name="Tool_Redo" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
   <data name="Tool_Resize" xml:space="preserve"><value>Resize (B)</value></data>
   <data name="Tool_Restore" xml:space="preserve"><value>Restore (F11 · double-click the frame)</value></data>
-  <data name="Tool_RotateLeft" xml:space="preserve"><value>Rotate left (L)</value></data>
-  <data name="Tool_RotateRight" xml:space="preserve"><value>Rotate right (R)</value></data>
+  <data name="Tool_RotateLeft" xml:space="preserve"><value>Rotate left (L) · Ctrl: all tabs</value></data>
+  <data name="Tool_RotateRight" xml:space="preserve"><value>Rotate right (R) · Ctrl: all tabs</value></data>
   <data name="Tool_SaveAs" xml:space="preserve"><value>Save as (Ctrl+S)</value></data>
   <data name="Tool_Settings" xml:space="preserve"><value>Appearance, language and system tray</value></data>
   <data name="Tool_Snip" xml:space="preserve"><value>New screenshot (Ctrl+N · Ctrl+PrtSc from anywhere)</value></data>
@@ -200,7 +200,7 @@
   <data name="Batch_ScopeThis" xml:space="preserve"><value>This tab</value></data>
   <data name="Batch_ScopeThisTip" xml:space="preserve"><value>Settings apply only to the image shown</value></data>
   <data name="Batch_Ratio" xml:space="preserve"><value>Aspect ratio</value></data>
-  <data name="Batch_RatioTip" xml:space="preserve"><value>Aspect ratio and orientation of the result</value></data>
+  <data name="Batch_RatioTip" xml:space="preserve"><value>Aspect ratio, orientation and size of the result</value></data>
   <data name="Batch_Orientation" xml:space="preserve"><value>Orientation</value></data>
   <data name="Batch_Auto" xml:space="preserve"><value>Auto</value></data>
   <data name="Batch_Portrait" xml:space="preserve"><value>Portrait</value></data>
@@ -245,4 +245,7 @@
   <data name="Busy_Cancelling" xml:space="preserve"><value>Cancelling…</value></data>
   <data name="Toast_SaveAllDone" xml:space="preserve"><value>Images saved: {0}</value></data>
   <data name="Toast_SaveAllCancelled" xml:space="preserve"><value>Cancelled: {0} of {1} images saved</value></data>
+  <data name="Batch_Scale" xml:space="preserve"><value>Size</value></data>
+  <data name="Toast_AllTabs" xml:space="preserve"><value>Applied to all tabs: {0}</value></data>
+  <data name="Help_RotateAll" xml:space="preserve"><value>The same in all tabs</value></data>
 </root>

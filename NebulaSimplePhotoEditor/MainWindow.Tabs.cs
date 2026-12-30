@@ -63,7 +63,7 @@ namespace NebulaSimplePhotoEditor
                         {
                             opened.Add(await Task.Run(() =>
                             {
-                                ImageDocument doc = ImageDocument.FromFile(ImageProcessor.Load(file), file);
+                                ImageDocument doc = ImageDocument.Open(file);
                                 _ = doc.Thumbnail;      // küçük resmi de arka planda hazırla
                                 if (!defaults.IsEmpty)
                                     doc.SetRecipe(doc.WithDetectedCorners(defaults));   // sekmelere verilmiş ortak ayarlar
@@ -139,8 +139,34 @@ namespace NebulaSimplePhotoEditor
                 ApplyView();
             }
             UpdateUi();
+            PreloadNeighbours();
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
                 (tabItems.ItemContainerGenerator.ContainerFromItem(doc) as FrameworkElement)?.BringIntoView());
+        }
+
+        /// <summary>Bellekten bırakılmış komşu sekmeleri arka planda açar; sekme değiştirmek beklemesin.</summary>
+        private void PreloadNeighbours()
+        {
+            if (!HasTabs || document == null)
+                return;
+            int index = documents.IndexOf(document), count = documents.Count;
+            PixelSource[] neighbours = [documents[(index + 1) % count].Pixels, documents[(index + count - 1) % count].Pixels];
+            if (document.Pixels.Bytes + neighbours.Sum(p => p.Bytes) > PixelCache.Budget)
+                return;     // çok büyük resimler: birbirlerini bellekten atarlardı
+            Task.Run(() =>
+            {
+                foreach (PixelSource pixels in neighbours)
+                {
+                    try
+                    {
+                        pixels.Get();
+                    }
+                    catch (Exception)
+                    {
+                        // Yalnızca ön hazırlık; hata, sekme açılınca görünür.
+                    }
+                }
+            });
         }
 
         private void NextTab(int direction)
@@ -263,9 +289,9 @@ namespace NebulaSimplePhotoEditor
             double w = Math.Max(tabbedStage.Width, MinTabbedStageWidth), h = Math.Max(tabbedStage.Height, MinTabbedStageHeight);
             foreach (ImageDocument doc in documents)
             {
-                double fit = Math.Min(1, Math.Min(max.Width / doc.Current.PixelWidth, max.Height / doc.Current.PixelHeight));
-                w = Math.Max(w, doc.Current.PixelWidth * fit);
-                h = Math.Max(h, doc.Current.PixelHeight * fit);
+                double fit = Math.Min(1, Math.Min(max.Width / doc.PixelWidth, max.Height / doc.PixelHeight));
+                w = Math.Max(w, doc.PixelWidth * fit);
+                h = Math.Max(h, doc.PixelHeight * fit);
             }
             tabbedStage = new Size(Math.Round(Math.Min(w, max.Width)), Math.Round(Math.Min(h, max.Height)));
         }

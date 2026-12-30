@@ -163,7 +163,7 @@
   <data name="Tool_Crop" xml:space="preserve"><value>Kırp / en-boy oranı (C)</value></data>
   <data name="Tool_Enhance" xml:space="preserve"><value>Rengi geliştir (E): taranmış kağıdı beyazlatır, gölgeleri giderir, yazıyı netleştirir</value></data>
   <data name="Tool_Fit" xml:space="preserve"><value>Ekrana sığdır (F · Ctrl+0)</value></data>
-  <data name="Tool_Flip" xml:space="preserve"><value>Yatay çevir (H)</value></data>
+  <data name="Tool_Flip" xml:space="preserve"><value>Yatay çevir (H) · Ctrl: tüm sekmeler</value></data>
   <data name="Tool_Help" xml:space="preserve"><value>Klavye kısayolları (F1)</value></data>
   <data name="Tool_Markup" xml:space="preserve"><value>İşaretle (M): kalem, vurgulayıcı, silgi · Shift basılıyken düz çizgi</value></data>
   <data name="Tool_Maximize" xml:space="preserve"><value>Ekranı kapla (F11 · çerçeveye çift tıklayın)</value></data>
@@ -173,8 +173,8 @@
   <data name="Tool_Redo" xml:space="preserve"><value>Yinele (Ctrl+Y)</value></data>
   <data name="Tool_Resize" xml:space="preserve"><value>Yeniden boyutlandır (B)</value></data>
   <data name="Tool_Restore" xml:space="preserve"><value>Önceki boyut (F11 · çerçeveye çift tıklayın)</value></data>
-  <data name="Tool_RotateLeft" xml:space="preserve"><value>Sola döndür (L)</value></data>
-  <data name="Tool_RotateRight" xml:space="preserve"><value>Sağa döndür (R)</value></data>
+  <data name="Tool_RotateLeft" xml:space="preserve"><value>Sola döndür (L) · Ctrl: tüm sekmeler</value></data>
+  <data name="Tool_RotateRight" xml:space="preserve"><value>Sağa döndür (R) · Ctrl: tüm sekmeler</value></data>
   <data name="Tool_SaveAs" xml:space="preserve"><value>Farklı kaydet (Ctrl+S)</value></data>
   <data name="Tool_Settings" xml:space="preserve"><value>Görünüm, tema ve sistem tepsisi</value></data>
   <data name="Tool_Snip" xml:space="preserve"><value>Yeni ekran alıntısı (Ctrl+N · her yerden Ctrl+PrtSc)</value></data>
@@ -200,7 +200,7 @@
   <data name="Batch_ScopeThis" xml:space="preserve"><value>Bu sekme</value></data>
   <data name="Batch_ScopeThisTip" xml:space="preserve"><value>Ayarlar yalnızca görünen resme uygulanır</value></data>
   <data name="Batch_Ratio" xml:space="preserve"><value>En-boy oranı</value></data>
-  <data name="Batch_RatioTip" xml:space="preserve"><value>Sonucun en-boy oranı ve yönü</value></data>
+  <data name="Batch_RatioTip" xml:space="preserve"><value>Sonucun en-boy oranı, yönü ve boyutu</value></data>
   <data name="Batch_Orientation" xml:space="preserve"><value>Yön</value></data>
   <data name="Batch_Auto" xml:space="preserve"><value>Otomatik</value></data>
   <data name="Batch_Portrait" xml:space="preserve"><value>Dikey</value></data>
@@ -245,4 +245,7 @@
   <data name="Busy_Cancelling" xml:space="preserve"><value>İptal ediliyor…</value></data>
   <data name="Toast_SaveAllDone" xml:space="preserve"><value>{0} resim kaydedildi</value></data>
   <data name="Toast_SaveAllCancelled" xml:space="preserve"><value>İptal edildi: {1} resimden {0} tanesi kaydedildi</value></data>
+  <data name="Batch_Scale" xml:space="preserve"><value>Boyut</value></data>
+  <data name="Toast_AllTabs" xml:space="preserve"><value>Tüm sekmelere uygulandı: {0}</value></data>
+  <data name="Help_RotateAll" xml:space="preserve"><value>Aynısı tüm sekmelerde</value></data>
 </root>

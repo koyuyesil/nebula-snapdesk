@@ -237,6 +237,13 @@
                                 <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchorientation" Tag="Landscape" Content="{l:T Batch_Landscape}"
                                              Checked="Orientation_Checked" />
                             </StackPanel>
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,10,0,4" Text="{l:T Batch_Scale}" />
+                            <StackPanel x:Name="scalePanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="1" Checked="Scale_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="0.75" Checked="Scale_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="0.5" Checked="Scale_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="0.25" Checked="Scale_Checked" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </Popup>

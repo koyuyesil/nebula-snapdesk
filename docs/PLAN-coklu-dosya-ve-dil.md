@@ -1,6 +1,6 @@
 # Plan: Sekmeli toplu düzenleme ve çoklu dil
 
-Tarih: 2026-12-30 · Durum: 0-5. adımlar tamamlandı, sırada 6. adım
+Tarih: 2026-12-30 · Durum: tüm adımlar (0-6) tamamlandı
 
 - **Bölüm A:** Birden çok resmi sekmelerde açma, ortak ayarı hepsine uygulama, tek tek düzeltme, tümünü kaydetme
 - **Bölüm B:** Çoklu dil: varsayılan İngilizce, Türkçe desteği
@@ -129,9 +129,11 @@ Kurallar:
 
 12 MP bir resim bellekte yaklaşık 48 MB tutar; 20 resim yaklaşık 1 GB eder. Bu yüzden:
 
-- Pikseli değişmemiş sekmelerde yalnızca etkin sekme ve komşuları bellekte kalır; diğerleri küçük resim ve tarif taşır.
-- Dosya bu sırada silinmiş ya da değişmişse (tarih ve boyut kontrolü) sekmede uyarı gösterilir.
-- Geri alma sınırı sekme başına 30 adımın yanında, toplam bellek bütçesiyle de kısıtlanır.
+- Açık pikseller 512 MB'lık ortak bütçeyi paylaşır (`PixelSource.cs`): sekmeler, komşular ve geri alma geçmişi. Sınır aşılınca
+  en uzun süredir kullanılmayanlar bırakılır, gerekince kayıpsız olarak yeniden üretilir.
+- Dosyanın sıkıştırılmış hali bellekte kalır. Böylece dosya silinse, değişse ya da üzerine yazılsa da özgün resme dönülebilir;
+  ayrı bir uyarıya gerek kalmaz.
+- Döndürme ve çevirme tembeldir; pikseller, sekme açılınca ya da kaydedilince hesaplanır.
 - Köşe algılama ve kaydetme arka planda, en çok 2 resim aynı anda çalışır. İşlemler kendi içinde zaten paraleldir.
 
 ### A7. Kod değişiklikleri
@@ -221,7 +223,7 @@ Her adım derlenir, çalışır ve ayrı commit olur. Dil altyapısı önce geli
 | 3 ✔ | Sekme şeridi, çoklu açma, sabit sahne, kapatma soruları | 20 resim açılır; sekme değişince pencere oynamaz |
 | 4 ✔ | Tarif, toplu işlem çubuğu, köşe algılama, ⚠, önizleme | A4 + Perspektif + Beyazlat tüm sekmelere uygulanır; elle düzeltilen köşe korunur |
 | 5 ✔ | Tümünü kaydet | Çıktı önizlemeyle aynıdır; iptal ve hata özeti çalışır; özgün dosyalar değişmez |
-| 6 | Döndür, çevir ve yüzdeyle boyutlandırmayı tüm sekmelere uygulama; bellek ayarı; yardım ve README | 20 × 12 MP resimde bellek sınırlı kalır |
+| 6 ✔ | Döndür, çevir ve yüzdeyle boyutlandırmayı tüm sekmelere uygulama; bellek ayarı; yardım ve README | 20 × 12 MP resimde bellek sınırlı kalır |
 
 İlk kullanılabilir toplu düzenleme 5. adımda tamamlanır. En riskli adım 2'dir; bu yüzden davranış değişikliği içermez.
 

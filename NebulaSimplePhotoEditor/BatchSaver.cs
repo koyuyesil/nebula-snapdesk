@@ -10,7 +10,7 @@ namespace NebulaSimplePhotoEditor
     internal sealed record SaveAllOptions(string? Folder, string Suffix, SaveFormat Format, bool Overwrite = false);
 
     /// <summary>Tek dosyalık iş. Pikseller ve ayarlar planlama anında sabitlenir.</summary>
-    internal sealed record SaveJob(ImageDocument Document, BitmapSource Pixels, EditRecipe Recipe, string Path, bool ReplacesOriginal);
+    internal sealed record SaveJob(ImageDocument Document, PixelSource Pixels, EditRecipe Recipe, string Path, bool ReplacesOriginal);
 
     internal sealed record SaveSummary(IReadOnlyList<SaveJob> Saved, IReadOnlyList<(SaveJob Job, string Error)> Failed, bool Cancelled);
 
@@ -29,7 +29,7 @@ namespace NebulaSimplePhotoEditor
                 string? source = doc.FilePath;
                 if (options.Overwrite && source != null && CanOverwrite(source))
                 {
-                    jobs.Add(new(doc, doc.Current, doc.Recipe, source, ReplacesOriginal: true));
+                    jobs.Add(new(doc, doc.Pixels, doc.Recipe, source, ReplacesOriginal: true));
                     continue;
                 }
 
@@ -37,7 +37,7 @@ namespace NebulaSimplePhotoEditor
                 if (doc.LastExport is { } last && last.Options == options && !taken.Contains(last.Path))
                 {
                     taken.Add(last.Path);
-                    jobs.Add(new(doc, doc.Current, doc.Recipe, last.Path, ReplacesOriginal: false));
+                    jobs.Add(new(doc, doc.Pixels, doc.Recipe, last.Path, ReplacesOriginal: false));
                     continue;
                 }
 
@@ -50,7 +50,7 @@ namespace NebulaSimplePhotoEditor
                 for (int n = 2; taken.Contains(path) || File.Exists(path); n++)
                     path = Path.Combine(folder, $"{name} ({n}){extension}");
                 taken.Add(path);
-                jobs.Add(new(doc, doc.Current, doc.Recipe, path, ReplacesOriginal: false));
+                jobs.Add(new(doc, doc.Pixels, doc.Recipe, path, ReplacesOriginal: false));
             }
             return jobs;
         }
@@ -70,7 +70,8 @@ namespace NebulaSimplePhotoEditor
                         try
                         {
                             Directory.CreateDirectory(Path.GetDirectoryName(job.Path)!);
-                            ImageProcessor.Save(job.Recipe.IsEmpty ? job.Pixels : RecipeRenderer.Render(job.Pixels, job.Recipe), job.Path);
+                            BitmapSource pixels = job.Pixels.Get();
+                            ImageProcessor.Save(job.Recipe.IsEmpty ? pixels : RecipeRenderer.Render(pixels, job.Recipe), job.Path);
                             saved[i] = true;
                         }
                         catch (Exception ex)

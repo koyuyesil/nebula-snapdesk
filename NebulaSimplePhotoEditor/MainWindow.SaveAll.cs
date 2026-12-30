@@ -92,6 +92,7 @@ namespace NebulaSimplePhotoEditor
                 busyCancelButton.Visibility = Visibility.Collapsed;
                 busyProgress.IsIndeterminate = true;
                 EndBusy();
+                PixelCache.Collect();
             }
 
             if (summary.Failed.Count > 0)

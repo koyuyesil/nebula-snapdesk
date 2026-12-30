@@ -20,12 +20,32 @@ namespace NebulaSimplePhotoEditor
 
         #region Yükleme / Kaydetme
 
-        public static BitmapSource Load(string path)
+        public static BitmapSource Load(string path) => Decode(ReadFile(path));
+
+        /// <summary>Dosyanın içeriği; başka bir uygulama yazmak için açmış olsa da okunur.</summary>
+        public static byte[] ReadFile(string path)
         {
             using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            var content = new byte[stream.Length];
+            stream.ReadExactly(content);
+            return content;
+        }
+
+        public static BitmapSource Decode(byte[] file)
+        {
+            using var stream = new MemoryStream(file, writable: false);
             var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
             BitmapSource frame = decoder.Frames[0];
             return ToBgra32(ApplyExifOrientation(frame, ReadExifOrientation(frame)));
+        }
+
+        public static byte[] EncodePng(BitmapSource source)
+        {
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(source));
+            using var buffer = new MemoryStream();
+            encoder.Save(buffer);
+            return buffer.ToArray();
         }
 
         public static void Save(BitmapSource source, string path)

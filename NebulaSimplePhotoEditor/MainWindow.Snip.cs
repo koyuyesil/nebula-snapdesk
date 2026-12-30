@@ -301,6 +301,7 @@ namespace NebulaSimplePhotoEditor
                     ("Ctrl+Z / Ctrl+Y", Loc.T("Help_UndoRedo")),
                     ("C · P · B · E", Loc.T("Help_EditTools")),
                     ("L / R · H", Loc.T("Help_RotateFlip")),
+                    ("Ctrl + L / R / H", Loc.T("Help_RotateAll")),
                     ("Enter / Esc", Loc.T("Help_ApplyCancel")),
                     (Loc.T("Help_ConfirmKeys"), Loc.T("Help_Confirm")),
                 }),

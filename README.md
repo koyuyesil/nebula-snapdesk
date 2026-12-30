@@ -1,53 +1,74 @@
-# NebulaSimplePhotoEditor
+# Nebula Simple Photo Editor
 
-Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10) resim görüntüleyici / düzenleyici.
+**English** · [Türkçe](README.tr.md)
 
-## Özellikler
+A light image viewer and editor for Windows with a frameless look. Open a stack of document photos in tabs, straighten and whiten them all at once, and save them in one go.
 
-- **Penceresiz görünüm**: Resim, yumuşak gölgeli yuvarlak köşeli bir çerçevede açılır. Araç çubukları resmin üzerine binmez; etrafındaki şeritlerde (üst, sol, sağ, alt) durur.
-- **Boş ekran**: Resim yokken şeffaf, gradyanlı "SELECT IMAGE" yazısı (Gabriola); tıklayınca dosya seçilir, dosya sürüklenip bırakılabilir.
-- **Sol araç çubuğu**: Aç, farklı kaydet, geri al / yinele, sola / sağa döndür, yatay çevir.
-- **Üst şerit**: Görünüm ayarları (⚙), küçült, ekranı kapla, kapat pencere butonları.
-- **Sekmeler**: Birden çok resim seçilir, sürüklenir ya da yapıştırılırsa her biri kendi sekmesinde açılır; pencere boyutu sekmeler arasında sabit kalır. Ekran alıntıları da yeni sekmede açılır.
-- **Toplu işlem çubuğu**: En-boy oranı, perspektif ve beyazlatma tüm sekmelere ya da yalnızca etkin sekmeye uygulanır. Köşeler her resimde otomatik bulunur; emin olunamayan sekme ⚠ ile işaretlenir. Köşeleri sürükleyip Enter ile onaylayın. Ayarlar kaydedene kadar resme işlenmez, **Önizle** sonucu gösterir.
-- **Tümünü kaydet**: Değişen sekmeleri tek seferde kaydeder. Varsayılan olarak özgün dosyaların yanına `_edited` (Türkçede `_duzenlenmis`) ekli yeni dosyalar yazar; klasör, ek ve biçim seçilebilir. İstenirse onay alıp özgünlerin üzerine yazar.
-- **Dil**: İngilizce (varsayılan) ve Türkçe; ayarlardan yeniden başlatmadan değiştirilir.
-- **Tema ve çerçeve**: Açık / koyu / sistem teması. Sistem modunda Windows'un açık/koyu ayarı ve vurgu rengi kullanılır, değişince anında uyar. Çerçeve: buzlu cam (arkası bulanık, temaya / vurgu rengine göre renkli; varsayılan), şeffaf, opak ya da siyah; saydamlık ayarlanabilir. Tam ekranda çerçeve her zaman opaktır. Ayarlar `%AppData%\NebulaSimplePhotoEditor\settings.json` dosyasında saklanır.
-- **Pencere resme uyar**: Yakınlaştırınca pencere büyür, uzaklaştırınca küçülür; görünen pencere en fazla ekran genişliğinin %80'i ve ekran yüksekliği kadar olur, sonrasında yakınlaştırma pencere içinde sürer.
-- **Sağ araç çubuğu**: Kırp, perspektif düzelt, yeniden boyutlandır, rengi geliştir ve ekrana sığdır.
-- **Perspektif düzeltme (belge)**: Eğik çekilmiş belge fotoğrafında 4 köşeyi sürükleyin (açılışta kenarlar otomatik bulunmaya çalışılır); sonuç düz taranmış gibi dikdörtgene açılır.
-- **Kırpma ve en-boy oranı**: Sürüklenebilir tutamaçlar, üçler kuralı ızgarası, piksel ölçüsü. Oranlar: Serbest, Orijinal, 1:1, 4:3, 3:2, 16:9, A4; tek tıkla dikey/yatay.
-- **Yeniden boyutlandırma**: Genişlik/yükseklik (piksel), en-boy oranı kilidi, %25 ile %200 arası hazır ölçekler. Yüksek kaliteli bikübik örnekleme.
-- **Rengi geliştir (belge)**: Taranmış veya fotoğrafı çekilmiş belgelerde kağıdın aydınlatmasını tahmin eder; gölgeleri ve sarımsı tonu giderir, kağıdı beyazlatır, yazıyı koyulaştırır, renkli mürekkebi korur.
-- **Ekran alıntısı (Windows 7 Ekran Alıntısı Aracı gibi)**: Serbest biçim, dikdörtgen, pencere ve tam ekran. Boş ekrandaki butonlar, sol çubuktaki ✂ menüsü, Ctrl+N, her yerden **Ctrl+PrtSc** ya da sistem tepsisi simgesiyle başlatılır. Alıntı otomatik olarak panoya kopyalanır ve düzenleyicide açılır.
-- **İşaretleme**: Kalem, vurgulayıcı ve silgi; 6 renk, 3 kalınlık. **Shift** basılı tutarak çizilen çizgi yatay ya da dikey olarak sabitlenir. Enter ile resme işlenir (geri alınabilir).
-- **Sistem tepsisi**: Kapat'a basınca uygulama tepside çalışmayı sürdürür (ayarlardan kapatılabilir). Simgeye tıklayınca ekran alıntısı alınır; sağ tık menüsünde alıntı modları, göster, aç ve çıkış bulunur.
-- **Pencere davranışı**: Pencere modunda pencere her zaman resmin en-boy oranındadır; yakınlaştırma titremeden tek adımda boyutlanır. Çerçeveye / şeritlere çift tıklayınca tam ekran ↔ pencere; resme çift tıklayınca dosya açılır. F1 ile kısayol listesi.
-- Sürükle-bırak, komut satırından dosya açma, EXIF yönlendirmesi, klasör içinde ←/→ ile gezinme.
-
-## Kısayollar
-
-| Tuş | İşlev |
+| Corners are found in every tab | The result, previewed before saving |
 | --- | --- |
-| Resme çift tık / Ctrl+O | Resim aç |
-| Ctrl+S | Farklı kaydet |
-| Ctrl+Shift+S | Tümünü kaydet |
-| Ctrl+C / Ctrl+V | Resmi panoya kopyala / panodan yapıştır |
-| Ctrl+Z / Ctrl+Y | Geri al / Yinele |
-| Ctrl+N | Yeni ekran alıntısı (son kullanılan mod) |
-| Ctrl+PrtSc | Her yerden ekran alıntısı (uygulama tepsideyken de) |
-| 1 · 2 · 3 · 4 (alıntı ekranında) | Serbest · dikdörtgen · pencere · tam ekran |
-| C · P · M · B · E | Kırp · perspektif · işaretle · boyutlandır · rengi geliştir |
-| K · V · S (işaretlemede) | Kalem · vurgulayıcı · silgi; 1/2/3 kalınlık |
-| Shift + sürükle (işaretlemede) | Yatay / dikey düz çizgi |
-| L / R · H | Sola / sağa döndür · yatay çevir |
-| Fare tekerleği, + / − | İmlecin olduğu noktaya yakınlaştır / uzaklaştır |
-| Sürükle (sol tuş) / orta tuş | Yakınlaştırılmış resmi kaydır |
-| F · Ctrl+0 / Ctrl+1 | Ekrana sığdır / gerçek boyut |
-| F11 · çerçeveye çift tık | Tam ekran ↔ pencere |
-| ← / → | Klasördeki önceki / sonraki resim; birden çok sekmede önceki / sonraki sekme |
-| Ctrl+Tab / Ctrl+Shift+Tab | Sonraki / önceki sekme |
-| Ctrl+W · orta tık | Sekmeyi kapat |
-| Enter / Esc | Uygula / iptal |
-| Enter (toplu perspektif açıkken) | Köşeleri onayla, sonraki ⚠ sekmeye geç |
-| F1 | Kısayol yardımı |
+| ![Four document photos in tabs, corners marked on the first one](docs/images/en-corners.png) | ![The same page flattened to A4 and whitened, light theme](docs/images/en-preview.png) |
+
+## Many images at once
+
+1. **Open** several images: select, drop or paste them. Each one gets its own tab.
+2. **Choose the settings** in the bar at the bottom: aspect ratio, orientation, size, **Perspective** and **Whiten**. They apply to all tabs, or only to this one.
+3. **Check the tabs marked ⚠.** Their corners were not found with certainty. Drag the corners, then press Enter to confirm and go to the next one.
+4. **Save all** writes every changed tab.
+
+<img src="docs/images/en-save.png" alt="Save all options: location, file name, format, overwrite" width="420">
+
+- Settings are not burned into the image until you save, so you can change the ratio or move a corner at any time. **Preview** shows the result.
+- Corners you moved yourself are kept when you change the settings of all tabs.
+- By default the originals are left alone and new files are written next to them (`invoice_edited.jpg`). Overwriting asks for confirmation.
+- Memory use stays limited however many images are open: images not used recently are released and rebuilt when needed.
+
+## Features
+
+- **Perspective correction**: straightens a page photographed at an angle, as if it had been scanned.
+- **Document enhancement**: evens out shadows, removes the yellow tint, whitens the paper and darkens the text while keeping coloured ink.
+- **Crop** with fixed ratios (1:1, 4:3, 3:2, 16:9, A4), **resize** in pixels or percent, **rotate** and **flip**.
+- **Mark up**: pen, highlighter and eraser, 6 colours, 3 widths. Hold Shift for straight lines.
+- **Screenshots**: free-form, rectangle, window or full screen, from anywhere with Ctrl+PrtSc. Copied to the clipboard and opened in the editor.
+- **System tray**: keeps running when closed (can be turned off). Click the icon for a screenshot, right-click for the menu.
+- **Appearance**: light, dark or system theme; frosted glass, transparent, opaque or black frame.
+- **Languages**: English and Turkish, switched in the settings without a restart.
+- Opens PNG, JPEG, BMP, GIF, TIFF, ICO and WebP. Undo up to 30 steps per image.
+
+**Good to know:** photo information such as date and location (EXIF) is not written to saved files. Only the first page of multi-page TIFF and the first frame of animated GIF files is opened; Save all never overwrites those.
+
+## Keyboard shortcuts
+
+Press **F1** in the app to see them.
+
+| Key | Action |
+| --- | --- |
+| Ctrl+O · double-click the image | Open images |
+| Ctrl+S / Ctrl+Shift+S | Save as / save all |
+| Ctrl+C / Ctrl+V | Copy / paste |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
+| Ctrl+W · middle-click the tab | Close tab |
+| ← / → | Previous / next tab; with a single image, previous / next image in the folder |
+| Enter | Apply; with Perspective on, confirm the corners and go to the next ⚠ tab |
+| Esc | Cancel |
+| C · P · M · B · E | Crop · perspective · mark up · resize · enhance |
+| L / R · H | Rotate left / right · flip |
+| Ctrl + L / R / H, or Ctrl+click the button | Rotate or flip all tabs |
+| K · V · S, 1 · 2 · 3 (mark up) | Pen · highlighter · eraser, line width |
+| Ctrl+N / Ctrl+PrtSc | New screenshot / screenshot from anywhere |
+| 1 · 2 · 3 · 4 (screenshot) | Free-form · rectangle · window · full screen |
+| Mouse wheel · + / − | Zoom |
+| Drag · middle button | Pan |
+| F · Ctrl+0 / Ctrl+1 | Fit / 100% |
+| F11 · double-click the frame | Full screen |
+
+## Build
+
+Windows and the .NET 10 SDK or later are required.
+
+```
+dotnet run --project NebulaSimplePhotoEditor
+dotnet test
+```
+
+Settings are stored in `%AppData%\NebulaSimplePhotoEditor\settings.json`. To add a language, translate `Localization/Strings.resx` as `Strings.<code>.resx`, then add the code to `Loc.Languages` and a button to the settings in `MainWindow.xaml`.

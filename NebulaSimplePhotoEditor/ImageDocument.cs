@@ -15,29 +15,37 @@ namespace NebulaSimplePhotoEditor
         public const int MaxHistory = 30;
 
         /// <summary>Geri alınabilen durum: pikseller ve henüz işlenmemiş ayarlar.</summary>
-        private readonly record struct State(BitmapSource Pixels, EditRecipe Recipe);
+        private readonly record struct State(PixelSource Pixels, EditRecipe Recipe);
 
         private readonly List<State> undoHistory = [];
         private readonly List<State> redoHistory = [];
         private State state;
         private State? saved;
-        private (BitmapSource Pixels, Quad? Corners, bool Certain)? detection;
-        private BitmapSource? thumbnail, thumbnailSource;
+        private (PixelSource Pixels, Quad? Corners, bool Certain)? detection;
+        private BitmapSource? thumbnail;
+        private PixelSource? thumbnailSource;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        private ImageDocument(BitmapSource bitmap) => state = new(bitmap, EditRecipe.Empty);
+        private ImageDocument(PixelSource pixels) => state = new(pixels, EditRecipe.Empty);
 
         /// <summary>Dosyadan açılan, henüz değiştirilmemiş resim.</summary>
-        public static ImageDocument FromFile(BitmapSource bitmap, string path) =>
-            new(bitmap) { saved = new(bitmap, EditRecipe.Empty), FilePath = path };
+        public static ImageDocument Open(string path) => FromFile(PixelSource.FromFile(path), path);
+
+        public static ImageDocument FromFile(BitmapSource bitmap, string path) => FromFile(PixelSource.From(bitmap), path);
+
+        private static ImageDocument FromFile(PixelSource pixels, string path) =>
+            new(pixels) { saved = new(pixels, EditRecipe.Empty), FilePath = path };
 
         /// <summary>Henüz dosyası olmayan resim (ekran alıntısı, panodan yapıştırma); kaydedilmemiş sayılır.</summary>
         public static ImageDocument Untitled(BitmapSource bitmap, string name) =>
-            new(bitmap) { UntitledName = name };
+            new(PixelSource.From(bitmap)) { UntitledName = name };
 
         /// <summary>Ayarlar (<see cref="Recipe"/>) uygulanmamış pikseller.</summary>
-        public BitmapSource Current => state.Pixels;
+        public BitmapSource Current => state.Pixels.Get();
+        public PixelSource Pixels => state.Pixels;
+        public int PixelWidth => state.Pixels.Width;
+        public int PixelHeight => state.Pixels.Height;
         public EditRecipe Recipe => state.Recipe;
         public bool NeedsReview => Recipe.NeedsReview;
 
@@ -48,7 +56,7 @@ namespace NebulaSimplePhotoEditor
         /// <summary>Sekmenin ipucu: tam yol, dosyası yoksa ad.</summary>
         public string TabToolTip => FilePath ?? DisplayName;
 
-        public bool IsDirty => saved is not { } s || !ReferenceEquals(s.Pixels, Current) ||
+        public bool IsDirty => saved is not { } s || !ReferenceEquals(s.Pixels, Pixels) ||
             (s.Recipe != Recipe && !(s.Recipe.IsEmpty && Recipe.IsEmpty));
         public bool CanUndo => undoHistory.Count > 0;
         public bool CanRedo => redoHistory.Count > 0;
@@ -74,16 +82,13 @@ namespace NebulaSimplePhotoEditor
         {
             get
             {
-                if (thumbnail == null || !ReferenceEquals(thumbnailSource, Current))
+                if (thumbnail == null || !ReferenceEquals(thumbnailSource, Pixels))
                 {
                     const double size = 64;
-                    double scale = Math.Min(1, size / Math.Max(Current.PixelWidth, Current.PixelHeight));
-                    // CachedBitmap pikselleri kopyalar: küçük resim, tam boyutlu kaynağı bellekte tutmaz
-                    var copy = new CachedBitmap(new TransformedBitmap(Current, new ScaleTransform(scale, scale)),
-                        BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                    copy.Freeze();
-                    thumbnail = copy;
-                    thumbnailSource = Current;
+                    double scale = Math.Min(1, size / Math.Max(PixelWidth, PixelHeight));
+                    // ToBgra32 pikselleri kopyalar; CachedBitmap tam boyutlu kaynağı bellekte tutuyordu
+                    thumbnail = ImageProcessor.ToBgra32(new TransformedBitmap(Current, new ScaleTransform(scale, scale)));
+                    thumbnailSource = Pixels;
                 }
                 return thumbnail;
             }
@@ -94,13 +99,31 @@ namespace NebulaSimplePhotoEditor
         public int FolderIndex { get; private set; } = -1;
 
         /// <summary>Yeni pikseller. Ayarlar resme işlendiyse <paramref name="recipe"/> boş kalır.</summary>
-        public void Apply(BitmapSource result, EditRecipe? recipe = null) => Push(new(result, recipe ?? EditRecipe.Empty));
+        public void Apply(BitmapSource result, EditRecipe? recipe = null) => Apply(PixelSource.From(result), recipe);
+
+        public void Apply(PixelSource result, EditRecipe? recipe = null) => Push(new(result, recipe ?? EditRecipe.Empty));
+
+        /// <summary>90° döndürür. Bekleyen ayarlar (köşeler, kırpma alanı) da döner; pikseller gösterilince ya da kaydedilince hesaplanır.</summary>
+        public void Rotate(bool clockwise) =>
+            Transform(PixelHeight, PixelWidth, b => ImageProcessor.Rotate(b, clockwise ? 90 : 270), Recipe.Rotated(clockwise, PixelWidth, PixelHeight));
+
+        /// <summary>Yatay çevirir; bekleyen ayarlar da çevrilir.</summary>
+        public void FlipHorizontal() =>
+            Transform(PixelWidth, PixelHeight, ImageProcessor.FlipHorizontal, Recipe.FlippedHorizontally(PixelWidth));
+
+        private void Transform(int width, int height, Func<BitmapSource, BitmapSource> operation, EditRecipe recipe)
+        {
+            BitmapSource small = operation(Thumbnail);      // küçük resim için tam boyutu açmaya gerek yok
+            PixelSource next = Pixels.DeriveLater(width, height, operation);
+            (thumbnail, thumbnailSource) = (small, next);
+            Apply(next, recipe);
+        }
 
         /// <summary>Ayarları değiştirir (geri alınabilir). Değişiklik yoksa geçmişe adım eklenmez.</summary>
         public void SetRecipe(EditRecipe recipe)
         {
             if (recipe != Recipe)
-                Push(new(Current, recipe));
+                Push(new(Pixels, recipe));
         }
 
         private void Push(State next)
@@ -123,10 +146,10 @@ namespace NebulaSimplePhotoEditor
                 return recipe;
             if (!recipe.Perspective)
                 return recipe with { Corners = null, CornerSource = CornerSource.None, Confirmed = false };
-            BitmapSource pixels = Current;
+            PixelSource pixels = Pixels;
             if (detection is not { } d || !ReferenceEquals(d.Pixels, pixels))
             {
-                var found = ImageProcessor.DetectDocumentCorners(pixels);
+                var found = ImageProcessor.DetectDocumentCorners(pixels.Get());
                 d = (pixels, found is { } f ? Quad.From(f.Corners) : null, found?.Certain == true);
                 detection = d;
             }

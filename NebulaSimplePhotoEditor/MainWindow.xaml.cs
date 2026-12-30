@@ -198,7 +198,7 @@ namespace NebulaSimplePhotoEditor
             string path = document.MoveInFolder(direction);
             try
             {
-                ImageDocument next = ImageDocument.FromFile(ImageProcessor.Load(path), path);
+                ImageDocument next = ImageDocument.Open(path);
                 next.ShareFolder(document);
                 documents[documents.IndexOf(document)] = next;
                 ShowDocument(next, keepCenter: false);
@@ -229,25 +229,26 @@ namespace NebulaSimplePhotoEditor
             if (document == null || isBusy || !canStep(document))
                 return;
             ExitMode();
-            BitmapSource before = document.Current;
+            (int w, int h) = (document.PixelWidth, document.PixelHeight);
             step(document);
-            RefreshStage(SizeDiffers(before, document.Current));
+            RefreshStage(refit: w != document.PixelWidth || h != document.PixelHeight);
         }
 
         private static bool SizeDiffers(BitmapSource a, BitmapSource b) =>
             a.PixelWidth != b.PixelWidth || a.PixelHeight != b.PixelHeight;
 
-        private async Task RunBusyAsync(string message, Func<BitmapSource, BitmapSource> operation, bool refit)
+        /// <param name="ready">Sonuç zaten hesaplandıysa.</param>
+        private async Task RunBusyAsync(string message, Func<BitmapSource, BitmapSource> operation, bool refit, BitmapSource? ready = null)
         {
-            if (current == null || isBusy)
+            if (document == null || isBusy)
                 return;
 
-            BitmapSource source = current;
+            PixelSource source = document.Pixels;
             BeginBusy(message);
             try
             {
-                BitmapSource result = await Task.Run(() => operation(source));
-                ApplyEdit(result, refit);
+                document.Apply(await Task.Run(() => source.Derive(operation, ready)));
+                RefreshStage(refit);
             }
             catch (Exception ex)
             {
@@ -1437,34 +1438,40 @@ namespace NebulaSimplePhotoEditor
         private void RotateRight_Click(object sender, RoutedEventArgs e) => RotateRight();
         private void Flip_Click(object sender, RoutedEventArgs e) => Flip();
 
-        /// <summary>Döndürme / çevirme: bekleyen ayarlar (köşeler, kırpma alanı) resimle birlikte dönüşür.</summary>
-        private void TransformDocument(BitmapSource result, EditRecipe recipe)
+        /// <summary>
+        /// Döndürme / çevirme: bekleyen ayarlar resimle birlikte dönüşür. Kapsam seçiminden bağımsızdır, çünkü çoğunlukla
+        /// tek bir yan duran sayfa düzeltilir; tüm sekmeler için Ctrl kullanılır.
+        /// </summary>
+        private void Transform(Action<ImageDocument> transform)
         {
+            if (document == null || isBusy)
+                return;
+            bool all = HasTabs && (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+            TransformDocuments(transform, all);
+        }
+
+        private void TransformDocuments(Action<ImageDocument> transform, bool all)
+        {
+            if (document == null)
+                return;
+            if (all)
+                LeaveMode();        // çizimler sekme değiştirirken olduğu gibi korunur
+            else
+                ExitMode();
             CancelDrag();
-            document?.Apply(result, recipe);
+            foreach (ImageDocument doc in all ? [.. documents] : new[] { document })
+                transform(doc);
             RefreshStage(refit: true);
+            if (all)
+            {
+                PreloadNeighbours();
+                ShowToast(Loc.F("Toast_AllTabs", documents.Count));
+            }
         }
 
-        private void RotateLeft()
-        {
-            if (current == null || isBusy) return;
-            ExitMode();
-            TransformDocument(ImageProcessor.Rotate(current, 270), Recipe.Rotated(clockwise: false, current.PixelWidth, current.PixelHeight));
-        }
-
-        private void RotateRight()
-        {
-            if (current == null || isBusy) return;
-            ExitMode();
-            TransformDocument(ImageProcessor.Rotate(current, 90), Recipe.Rotated(clockwise: true, current.PixelWidth, current.PixelHeight));
-        }
-
-        private void Flip()
-        {
-            if (current == null || isBusy) return;
-            ExitMode();
-            TransformDocument(ImageProcessor.FlipHorizontal(current), Recipe.FlippedHorizontally(current.PixelWidth));
-        }
+        private void RotateLeft() => Transform(d => d.Rotate(clockwise: false));
+        private void RotateRight() => Transform(d => d.Rotate(clockwise: true));
+        private void Flip() => Transform(d => d.FlipHorizontal());
 
         private async void Crop_Click(object sender, RoutedEventArgs e) => await EnterToolAsync(EditMode.Crop);
         private async void Resize_Click(object sender, RoutedEventArgs e) => await EnterToolAsync(EditMode.Resize);
@@ -1645,9 +1652,9 @@ namespace NebulaSimplePhotoEditor
                 case Key.B when plain: await EnterToolAsync(EditMode.Resize); break;
                 case Key.E when plain && mode == EditMode.None: await EnhanceAsync(); break;
                 case Key.R when plain && shift:
-                case Key.L when plain: RotateLeft(); break;
-                case Key.R when plain: RotateRight(); break;
-                case Key.H when plain: Flip(); break;
+                case Key.L when plain || ctrl: RotateLeft(); break;
+                case Key.R when plain || ctrl: RotateRight(); break;
+                case Key.H when plain || ctrl: Flip(); break;
 
                 case Key.Enter when mode == EditMode.None && Recipe.Perspective: ConfirmCorners(); break;
                 case Key.Enter when mode == EditMode.Crop: ApplyCrop(); break;

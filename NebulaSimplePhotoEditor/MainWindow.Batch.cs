@@ -21,7 +21,7 @@ namespace NebulaSimplePhotoEditor
         private EditRecipe batchDefaults = EditRecipe.Empty;
 
         // Etkin belgenin uygulanmış hali: yalnızca bir tane saklanır
-        private (BitmapSource Pixels, EditRecipe Recipe)? renderedKey, renderingKey;
+        private (PixelSource Pixels, EditRecipe Recipe)? renderedKey, renderingKey;
         private BitmapSource? renderedResult;
 
         private EditRecipe Recipe => document?.Recipe ?? EditRecipe.Empty;
@@ -115,8 +115,8 @@ namespace NebulaSimplePhotoEditor
                 return true;
             CancelDrag();
             EditRecipe recipe = Recipe;
-            BitmapSource? ready = renderedKey == (document.Current, recipe) ? renderedResult : null;
-            await RunBusyAsync(Loc.T("Busy_Render"), src => ready ?? RecipeRenderer.Render(src, recipe), refit: true);
+            BitmapSource? ready = renderedKey == (document.Pixels, recipe) ? renderedResult : null;
+            await RunBusyAsync(Loc.T("Busy_Render"), src => RecipeRenderer.Render(src, recipe), refit: true, ready);
             return Recipe.IsEmpty;
         }
 
@@ -143,7 +143,7 @@ namespace NebulaSimplePhotoEditor
         {
             if (document == null || !ShowsResult)
                 return current;
-            if (renderedKey == (document.Current, document.Recipe))
+            if (renderedKey == (document.Pixels, document.Recipe))
                 return renderedResult;
             _ = RenderPreviewAsync(document);
             return current;
@@ -160,14 +160,14 @@ namespace NebulaSimplePhotoEditor
 
         private async Task RenderPreviewAsync(ImageDocument doc)
         {
-            var key = (doc.Current, doc.Recipe);
+            var key = (doc.Pixels, doc.Recipe);
             if (renderingKey == key)
                 return;
             renderingKey = key;
             BitmapSource? result = null;
             try
             {
-                Task<BitmapSource> work = Task.Run(() => RecipeRenderer.Render(key.Current, key.Recipe));
+                Task<BitmapSource> work = Task.Run(() => RecipeRenderer.Render(key.Pixels.Get(), key.Recipe));
                 if (await Task.WhenAny(work, Task.Delay(200)) != work && renderingKey == key && !isBusy)
                 {
                     busyText.Text = Loc.T("Busy_Preview");
@@ -186,7 +186,7 @@ namespace NebulaSimplePhotoEditor
             renderingKey = null;
             if (!isBusy)
                 busyOverlay.Visibility = Visibility.Collapsed;
-            if (result == null || !ReferenceEquals(document, doc) || (doc.Current, doc.Recipe) != key)
+            if (result == null || !ReferenceEquals(document, doc) || (doc.Pixels, doc.Recipe) != key)
                 return;
             renderedKey = key;
             renderedResult = result;
@@ -251,7 +251,7 @@ namespace NebulaSimplePhotoEditor
         {
             if (document == null)
                 return;
-            if (cropPx != Recipe.CropFor(document.Current.PixelWidth, document.Current.PixelHeight))
+            if (cropPx != Recipe.CropFor(document.PixelWidth, document.PixelHeight))
                 document.SetRecipe(Recipe with { Crop = cropPx });
             RefreshStage(refit: false);
         }
@@ -292,7 +292,13 @@ namespace NebulaSimplePhotoEditor
                 Aspect.R3x2 => "3:2",
                 Aspect.R16x9 => "16:9",
                 _ => "A4"
-            };
+            } + (Recipe.Scale == 1 ? "" : " · " + Loc.Percent(Recipe.Scale * 100));
+            foreach (RadioButton radio in scalePanel.Children.OfType<RadioButton>())
+            {
+                double scale = ScaleOf(radio);
+                radio.Content = Loc.Percent(scale * 100);
+                radio.IsChecked = scale == Recipe.Scale;
+            }
             batchPerspective.IsChecked = Recipe.Perspective;
             batchWhiten.IsChecked = Recipe.Whiten;
             batchPreview.IsChecked = previewOn;
@@ -326,6 +332,17 @@ namespace NebulaSimplePhotoEditor
         {
             if (!syncingBatchUi && sender is RadioButton { Tag: string tag } && Enum.TryParse(tag, out PageOrientation orientation))
                 await ApplyBatchAsync(r => r.WithAspect(r.Aspect, orientation));
+        }
+
+        private static double ScaleOf(RadioButton radio) =>
+            double.Parse((string)radio.Tag, System.Globalization.CultureInfo.InvariantCulture);
+
+        private async void Scale_Checked(object sender, RoutedEventArgs e)
+        {
+            if (syncingBatchUi || sender is not RadioButton radio)
+                return;
+            double scale = ScaleOf(radio);
+            await ApplyBatchAsync(r => r with { Scale = scale });
         }
 
         private async void BatchPerspective_Click(object sender, RoutedEventArgs e)

@@ -31,6 +31,9 @@ namespace NebulaSimplePhotoEditor
         public bool Perspective { get; init; }
         public bool Whiten { get; init; }
 
+        /// <summary>Sonucun ölçeği (1 = %100); en son uygulanır.</summary>
+        public double Scale { get; init; } = 1;
+
         public Quad? Corners { get; init; }
         public CornerSource CornerSource { get; init; }
 
@@ -41,7 +44,7 @@ namespace NebulaSimplePhotoEditor
         public Rect? Crop { get; init; }
 
         public bool HasGeometry => Perspective || Aspect != Aspect.Free;
-        public bool IsEmpty => !HasGeometry && !Whiten;
+        public bool IsEmpty => !HasGeometry && !Whiten && Scale == 1;
         public bool NeedsReview => Perspective && !Confirmed && CornerSource is (CornerSource.None or CornerSource.Uncertain);
 
         /// <summary>Sonucun en-boy oranı; Serbest için null. Auto yönü, verilen boyutun yönünü izler.</summary>
@@ -129,7 +132,12 @@ namespace NebulaSimplePhotoEditor
                     result = ImageProcessor.Crop(result, area);
             }
             // Beyazlatma geometriden sonra: masa ve arka plan, kağıt rengi tahminini bozmaz
-            return recipe.Whiten ? ImageProcessor.EnhanceDocument(result) : result;
+            if (recipe.Whiten)
+                result = ImageProcessor.EnhanceDocument(result);
+            // Küçültme en sonda: beyazlatma tam çözünürlükte daha iyi sonuç verir
+            return recipe.Scale == 1 ? result : ImageProcessor.Resize(result,
+                Math.Max(1, (int)Math.Round(result.PixelWidth * recipe.Scale)),
+                Math.Max(1, (int)Math.Round(result.PixelHeight * recipe.Scale)));
         }
     }
 }
