@@ -6,6 +6,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- .NET 10 Desktop Runtime bilgisayarda kurulu olmalıdır; programla birlikte dağıtılmaz. -->
+    <SelfContained>false</SelfContained>
     <Product>Nebula SnapDesk</Product>
     <Description>Photo editor, clipboard and screenshots for Office</Description>
     <NeutralLanguage>en</NeutralLanguage>
