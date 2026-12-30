@@ -1565,6 +1565,8 @@ namespace NebulaSimplePhotoEditor
         {
             if (isBusy)
             {
+                if (e.Key == Key.Escape)
+                    CancelBusy();
                 e.Handled = true;
                 return;
             }
@@ -1613,6 +1615,7 @@ namespace NebulaSimplePhotoEditor
             {
                 // Dosya
                 case Key.O when ctrl: ShowOpenDialog(); break;
+                case Key.S when ctrl && shift: await SaveAllAsync(); break;
                 case Key.S when ctrl: SaveAs(); break;
                 case Key.N when ctrl: StartSnip(null); break;
                 case Key.C when ctrl: CopyToClipboard(); break;

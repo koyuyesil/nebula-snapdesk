@@ -219,4 +219,30 @@
   <data name="Toast_CornersOnStage" xml:space="preserve"><value>Bu resimde perspektif zaten açık: köşeleri sürükleyin</value></data>
   <data name="Help_ConfirmKeys" xml:space="preserve"><value>Enter (sekmelerde)</value></data>
   <data name="Help_Confirm" xml:space="preserve"><value>Köşeleri onayla, sonraki ⚠ sekme</value></data>
+  <data name="SaveAll_Title" xml:space="preserve"><value>Tümünü kaydet</value></data>
+  <data name="SaveAll_Button" xml:space="preserve"><value>Tümünü kaydet ({0})</value></data>
+  <data name="SaveAll_Tip" xml:space="preserve"><value>Ayarları uygula ve değişen sekmeleri kaydet (Ctrl+Shift+S)</value></data>
+  <data name="SaveAll_Heading" xml:space="preserve"><value>{0} resmi kaydet</value></data>
+  <data name="SaveAll_Location" xml:space="preserve"><value>Konum</value></data>
+  <data name="SaveAll_SameFolder" xml:space="preserve"><value>Aynı klasör</value></data>
+  <data name="SaveAll_ChooseFolder" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="SaveAll_Suffix" xml:space="preserve"><value>Dosya adına eklenecek</value></data>
+  <data name="SaveAll_Format" xml:space="preserve"><value>Biçim</value></data>
+  <data name="SaveAll_SameFormat" xml:space="preserve"><value>Aynısı</value></data>
+  <data name="SaveAll_SameFormatTip" xml:space="preserve"><value>Özgün biçim korunur; WebP ve ICO, PNG olur</value></data>
+  <data name="SaveAll_Overwrite" xml:space="preserve"><value>Özgün dosyaların üzerine yaz</value></data>
+  <data name="SaveAll_Example" xml:space="preserve"><value>Örnek: {0}</value></data>
+  <data name="SaveAll_OverwriteNote" xml:space="preserve"><value>Özgün dosyalar değiştirilir. Tarih ve konum gibi fotoğraf bilgileri (EXIF) korunmaz.</value></data>
+  <data name="SaveAll_OverwriteKept" xml:space="preserve"><value>Yeni dosya olarak kaydedilecek (yeni, çok sayfalı, WebP ya da ICO): {0}</value></data>
+  <data name="Msg_CornersUnchecked" xml:space="preserve"><value>Köşeleri kontrol edilmemiş sekme (⚠): {0}. Bunlar yanlış kırpılabilir.</value></data>
+  <data name="Msg_ConfirmOverwrite" xml:space="preserve"><value>Üzerine yazılacak özgün dosya: {0}. Sekmeleri kapattıktan sonra geri alınamaz.</value></data>
+  <data name="Msg_SaveAllFailed" xml:space="preserve"><value>{1} resimden {0} tanesi kaydedildi. Kaydedilemeyenler:
+{2}</value></data>
+  <data name="Dialog_Check" xml:space="preserve"><value>Kontrol et</value></data>
+  <data name="Dialog_SaveAnyway" xml:space="preserve"><value>Yine de kaydet</value></data>
+  <data name="Dialog_Overwrite" xml:space="preserve"><value>Üzerine yaz</value></data>
+  <data name="Busy_SaveAll" xml:space="preserve"><value>Kaydediliyor {0} / {1}…</value></data>
+  <data name="Busy_Cancelling" xml:space="preserve"><value>İptal ediliyor…</value></data>
+  <data name="Toast_SaveAllDone" xml:space="preserve"><value>{0} resim kaydedildi</value></data>
+  <data name="Toast_SaveAllCancelled" xml:space="preserve"><value>İptal edildi: {1} resimden {0} tanesi kaydedildi</value></data>
 </root>

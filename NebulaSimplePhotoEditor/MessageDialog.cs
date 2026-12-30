@@ -19,25 +19,28 @@ namespace NebulaSimplePhotoEditor
                 (Loc.T("Dialog_OK"), MessageBoxResult.OK)).ShowDialog();
 
         /// <summary>Kaydet (Yes) / Kaydetme (No) / İptal (Cancel). Esc iptal sayılır.</summary>
-        public static MessageBoxResult AskToSave(Window? owner, string message)
+        public static MessageBoxResult AskToSave(Window? owner, string message) =>
+            Ask(owner, message, "Dialog_Save", "Dialog_DontSave");
+
+        /// <summary>İki seçenek (Yes / No) ve İptal; düğme metinleri kaynak anahtarıyla verilir.</summary>
+        public static MessageBoxResult Ask(Window? owner, string message, string yesKey, string noKey)
         {
             var dialog = new MessageDialog(owner, message, "Nebula", MessageBoxImage.Question,
-                (Loc.T("Dialog_Save"), MessageBoxResult.Yes),
-                (Loc.T("Dialog_DontSave"), MessageBoxResult.No),
+                (Loc.T(yesKey), MessageBoxResult.Yes),
+                (Loc.T(noKey), MessageBoxResult.No),
                 (Loc.T("Dialog_Cancel"), MessageBoxResult.Cancel));
             dialog.ShowDialog();
             return dialog.result;
         }
 
-        /// <summary>Tek tek sor (Yes) / Hiçbirini kaydetme (No) / İptal (Cancel).</summary>
-        public static MessageBoxResult AskReviewUnsaved(Window? owner, string message)
+        /// <summary>Geri dönüşü olmayan işlem için onay.</summary>
+        public static bool Confirm(Window? owner, string message, string yesKey)
         {
-            var dialog = new MessageDialog(owner, message, "Nebula", MessageBoxImage.Question,
-                (Loc.T("Dialog_Review"), MessageBoxResult.Yes),
-                (Loc.T("Dialog_DiscardAll"), MessageBoxResult.No),
+            var dialog = new MessageDialog(owner, message, "Nebula", MessageBoxImage.Warning,
+                (Loc.T(yesKey), MessageBoxResult.Yes),
                 (Loc.T("Dialog_Cancel"), MessageBoxResult.Cancel));
             dialog.ShowDialog();
-            return dialog.result;
+            return dialog.result == MessageBoxResult.Yes;
         }
 
         internal MessageDialog(Window? owner, string message, string title, MessageBoxImage image,

@@ -21,6 +21,11 @@ namespace NebulaSimplePhotoEditor
         /// <summary>Arayüz dili (<see cref="Loc.Languages"/>); varsayılan İngilizce.</summary>
         public string Language { get; set; } = Loc.DefaultLanguage;
 
+        /// <summary>Tümünü kaydet: son seçilen klasör (null: resmin kendi klasörü), ad eki (null: dilin varsayılanı) ve biçim.</summary>
+        public string? SaveAllFolder { get; set; }
+        public string? SaveAllSuffix { get; set; }
+        public SaveFormat SaveAllFormat { get; set; } = SaveFormat.Same;
+
         /// <summary>Buzlu cam / şeffaf çerçevede saydamlık yüzdesi (0 = opak, 90 = neredeyse görünmez).</summary>
         public int Transparency { get; set; } = 45;
 

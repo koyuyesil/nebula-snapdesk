@@ -1,6 +1,6 @@
 # Plan: Sekmeli toplu düzenleme ve çoklu dil
 
-Tarih: 2026-12-30 · Durum: 0-4. adımlar tamamlandı, sırada 5. adım
+Tarih: 2026-12-30 · Durum: 0-5. adımlar tamamlandı, sırada 6. adım
 
 - **Bölüm A:** Birden çok resmi sekmelerde açma, ortak ayarı hepsine uygulama, tek tek düzeltme, tümünü kaydetme
 - **Bölüm B:** Çoklu dil: varsayılan İngilizce, Türkçe desteği
@@ -220,7 +220,7 @@ Her adım derlenir, çalışır ve ayrı commit olur. Dil altyapısı önce geli
 | 2 ✔ | `ImageDocument`'a geçiş (görünür değişiklik yok) | Tek resimde tüm özellikler eskisi gibi çalışır |
 | 3 ✔ | Sekme şeridi, çoklu açma, sabit sahne, kapatma soruları | 20 resim açılır; sekme değişince pencere oynamaz |
 | 4 ✔ | Tarif, toplu işlem çubuğu, köşe algılama, ⚠, önizleme | A4 + Perspektif + Beyazlat tüm sekmelere uygulanır; elle düzeltilen köşe korunur |
-| 5 | Tümünü kaydet | Çıktı önizlemeyle aynıdır; iptal ve hata özeti çalışır; özgün dosyalar değişmez |
+| 5 ✔ | Tümünü kaydet | Çıktı önizlemeyle aynıdır; iptal ve hata özeti çalışır; özgün dosyalar değişmez |
 | 6 | Döndür, çevir ve yüzdeyle boyutlandırmayı tüm sekmelere uygulama; bellek ayarı; yardım ve README | 20 × 12 MP resimde bellek sınırlı kalır |
 
 İlk kullanılabilir toplu düzenleme 5. adımda tamamlanır. En riskli adım 2'dir; bu yüzden davranış değişikliği içermez.

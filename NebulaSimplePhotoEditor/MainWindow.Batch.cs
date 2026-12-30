@@ -297,6 +297,8 @@ namespace NebulaSimplePhotoEditor
             batchWhiten.IsChecked = Recipe.Whiten;
             batchPreview.IsChecked = previewOn;
             batchPreview.IsEnabled = Recipe.HasGeometry;
+            saveAllPanel.Visibility = scopePanel.Visibility;
+            btnSaveAll.Content = Loc.F("SaveAll_Button", DocumentsToSave().Length);
             if (!BatchBarVisible)
                 ratioPopup.IsOpen = false;
             syncingBatchUi = false;

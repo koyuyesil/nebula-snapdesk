@@ -219,4 +219,30 @@
   <data name="Toast_CornersOnStage" xml:space="preserve"><value>Perspective is already on for this image: drag the corners</value></data>
   <data name="Help_ConfirmKeys" xml:space="preserve"><value>Enter (tabs)</value></data>
   <data name="Help_Confirm" xml:space="preserve"><value>Confirm corners, next ⚠ tab</value></data>
+  <data name="SaveAll_Title" xml:space="preserve"><value>Save all</value></data>
+  <data name="SaveAll_Button" xml:space="preserve"><value>Save all ({0})</value></data>
+  <data name="SaveAll_Tip" xml:space="preserve"><value>Apply the settings and save the changed tabs (Ctrl+Shift+S)</value></data>
+  <data name="SaveAll_Heading" xml:space="preserve"><value>Images to save: {0}</value></data>
+  <data name="SaveAll_Location" xml:space="preserve"><value>Location</value></data>
+  <data name="SaveAll_SameFolder" xml:space="preserve"><value>Same folder</value></data>
+  <data name="SaveAll_ChooseFolder" xml:space="preserve"><value>Choose folder…</value></data>
+  <data name="SaveAll_Suffix" xml:space="preserve"><value>Added to the file name</value></data>
+  <data name="SaveAll_Format" xml:space="preserve"><value>Format</value></data>
+  <data name="SaveAll_SameFormat" xml:space="preserve"><value>Same</value></data>
+  <data name="SaveAll_SameFormatTip" xml:space="preserve"><value>Keeps the original format; WebP and ICO become PNG</value></data>
+  <data name="SaveAll_Overwrite" xml:space="preserve"><value>Overwrite the original files</value></data>
+  <data name="SaveAll_Example" xml:space="preserve"><value>Example: {0}</value></data>
+  <data name="SaveAll_OverwriteNote" xml:space="preserve"><value>The originals are replaced. Photo information such as date and location (EXIF) is not kept.</value></data>
+  <data name="SaveAll_OverwriteKept" xml:space="preserve"><value>Saved as new files instead (new, multi-page, WebP or ICO): {0}</value></data>
+  <data name="Msg_CornersUnchecked" xml:space="preserve"><value>Tabs whose corners have not been checked (⚠): {0}. They may be cropped wrongly.</value></data>
+  <data name="Msg_ConfirmOverwrite" xml:space="preserve"><value>Original files to be replaced: {0}. This cannot be undone after you close the tabs.</value></data>
+  <data name="Msg_SaveAllFailed" xml:space="preserve"><value>{0} of {1} images were saved. These could not be saved:
+{2}</value></data>
+  <data name="Dialog_Check" xml:space="preserve"><value>Check them</value></data>
+  <data name="Dialog_SaveAnyway" xml:space="preserve"><value>Save anyway</value></data>
+  <data name="Dialog_Overwrite" xml:space="preserve"><value>Overwrite</value></data>
+  <data name="Busy_SaveAll" xml:space="preserve"><value>Saving {0} / {1}…</value></data>
+  <data name="Busy_Cancelling" xml:space="preserve"><value>Cancelling…</value></data>
+  <data name="Toast_SaveAllDone" xml:space="preserve"><value>Images saved: {0}</value></data>
+  <data name="Toast_SaveAllCancelled" xml:space="preserve"><value>Cancelled: {0} of {1} images saved</value></data>
 </root>

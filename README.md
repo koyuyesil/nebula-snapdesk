@@ -10,6 +10,7 @@ Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10)
 - **Üst şerit**: Görünüm ayarları (⚙), küçült, ekranı kapla, kapat pencere butonları.
 - **Sekmeler**: Birden çok resim seçilir, sürüklenir ya da yapıştırılırsa her biri kendi sekmesinde açılır; pencere boyutu sekmeler arasında sabit kalır. Ekran alıntıları da yeni sekmede açılır.
 - **Toplu işlem çubuğu**: En-boy oranı, perspektif ve beyazlatma tüm sekmelere ya da yalnızca etkin sekmeye uygulanır. Köşeler her resimde otomatik bulunur; emin olunamayan sekme ⚠ ile işaretlenir. Köşeleri sürükleyip Enter ile onaylayın. Ayarlar kaydedene kadar resme işlenmez, **Önizle** sonucu gösterir.
+- **Tümünü kaydet**: Değişen sekmeleri tek seferde kaydeder. Varsayılan olarak özgün dosyaların yanına `_edited` (Türkçede `_duzenlenmis`) ekli yeni dosyalar yazar; klasör, ek ve biçim seçilebilir. İstenirse onay alıp özgünlerin üzerine yazar.
 - **Dil**: İngilizce (varsayılan) ve Türkçe; ayarlardan yeniden başlatmadan değiştirilir.
 - **Tema ve çerçeve**: Açık / koyu / sistem teması. Sistem modunda Windows'un açık/koyu ayarı ve vurgu rengi kullanılır, değişince anında uyar. Çerçeve: buzlu cam (arkası bulanık, temaya / vurgu rengine göre renkli; varsayılan), şeffaf, opak ya da siyah; saydamlık ayarlanabilir. Tam ekranda çerçeve her zaman opaktır. Ayarlar `%AppData%\NebulaSimplePhotoEditor\settings.json` dosyasında saklanır.
 - **Pencere resme uyar**: Yakınlaştırınca pencere büyür, uzaklaştırınca küçülür; görünen pencere en fazla ekran genişliğinin %80'i ve ekran yüksekliği kadar olur, sonrasında yakınlaştırma pencere içinde sürer.
@@ -30,6 +31,7 @@ Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10)
 | --- | --- |
 | Resme çift tık / Ctrl+O | Resim aç |
 | Ctrl+S | Farklı kaydet |
+| Ctrl+Shift+S | Tümünü kaydet |
 | Ctrl+C / Ctrl+V | Resmi panoya kopyala / panodan yapıştır |
 | Ctrl+Z / Ctrl+Y | Geri al / Yinele |
 | Ctrl+N | Yeni ekran alıntısı (son kullanılan mod) |

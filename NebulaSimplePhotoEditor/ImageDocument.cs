@@ -176,6 +176,18 @@ namespace NebulaSimplePhotoEditor
             ContentChanged();
         }
 
+        /// <summary>Son toplu kayıt: aynı seçeneklerle yeniden kaydedilince aynı dosya güncellenir.</summary>
+        public (string Path, SaveAllOptions Options)? LastExport { get; private set; }
+
+        /// <summary>Toplu kaydedildi. Belge kaynağına bağlı kalır, ayarları değiştirilip yeniden kaydedilebilir.</summary>
+        public void MarkExported(string path, SaveAllOptions options, bool replacedOriginal)
+        {
+            saved = state;
+            if (!replacedOriginal)
+                LastExport = (path, options);
+            PropertyChanged?.Invoke(this, new(null));
+        }
+
         /// <summary>Klasör listesini diskten yeniler.</summary>
         public void LoadFolder()
         {

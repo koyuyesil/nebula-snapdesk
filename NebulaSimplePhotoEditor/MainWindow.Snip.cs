@@ -284,6 +284,7 @@ namespace NebulaSimplePhotoEditor
                 {
                     (Loc.T("Help_OpenKeys"), Loc.T("Help_Open")),
                     ("Ctrl+S", Loc.T("Help_SaveAs")),
+                    ("Ctrl+Shift+S", Loc.T("SaveAll_Title")),
                     ("Ctrl+C / Ctrl+V", Loc.T("Help_CopyPaste")),
                     ("← / →", Loc.T("Help_Folder")),
                     ("Ctrl+Tab / Ctrl+W", Loc.T("Help_Tabs")),

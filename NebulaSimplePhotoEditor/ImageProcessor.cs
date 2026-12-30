@@ -62,7 +62,26 @@ namespace NebulaSimplePhotoEditor
             // Önce belleğe yaz, sonra dosyaya; hata olursa mevcut dosya bozulmaz.
             using var buffer = new MemoryStream();
             encoder.Save(buffer);
-            File.WriteAllBytes(path, buffer.ToArray());
+            WriteSafely(path, buffer);
+        }
+
+        /// <summary>Aynı klasördeki geçici dosyaya yazıp yerine koyar: disk dolsa ya da işlem kesilse de eski dosya bozulmaz.</summary>
+        private static void WriteSafely(string path, MemoryStream content)
+        {
+            string temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, $".nebula-{Guid.NewGuid():N}.tmp");
+            try
+            {
+                using (FileStream file = File.Create(temp))
+                    content.WriteTo(file);
+                if (File.Exists(path))
+                    File.Replace(temp, path, null);     // izinler ve oluşturma tarihi korunur
+                else
+                    File.Move(temp, path);
+            }
+            finally
+            {
+                File.Delete(temp);      // yerine konduysa zaten yoktur
+            }
         }
 
         private static int ReadExifOrientation(BitmapSource frame)

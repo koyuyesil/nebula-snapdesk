@@ -233,7 +233,7 @@ namespace NebulaSimplePhotoEditor
             ImageDocument[] dirty = documents.Where(d => d.IsDirty).ToArray();
             if (dirty.Length > 1)
             {
-                switch (MessageDialog.AskReviewUnsaved(this, Loc.F("Msg_UnsavedMany", dirty.Length)))
+                switch (MessageDialog.Ask(this, Loc.F("Msg_UnsavedMany", dirty.Length), "Dialog_Review", "Dialog_DiscardAll"))
                 {
                     case MessageBoxResult.No: return true;
                     case MessageBoxResult.Cancel: return false;
