@@ -10,6 +10,8 @@
     <SelfContained>false</SelfContained>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>Nebula SnapDesk</Product>
+    <ProductName>Nebula SnapDesk</ProductName>
+    <PublisherName>aerospace.tr</PublisherName>
     <Description>Photo editor, clipboard and screenshots for Office</Description>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;tr</SatelliteResourceLanguages>

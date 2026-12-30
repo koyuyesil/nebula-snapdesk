@@ -10,6 +10,9 @@
     <Website Condition="'$(Website)' == ''">aerospace.tr</Website>
     <!-- NebulaFastVideoEncoder -> Nebula Fast Video Encoder; başka bir ad için .csproj içine Product yazılır. -->
     <Product Condition="'$(Product)' == '' Or '$(Product)' == '$(AssemblyName)'">$([System.Text.RegularExpressions.Regex]::Replace('$(AssemblyName)', '(?%3C=[\p{Ll}\d])(?=\p{Lu})|[._-]+', ' '))</Product>
+    <!-- ClickOnce: kısayolun ve yüklü uygulamalar listesindeki ad ile yayıncı. -->
+    <ProductName Condition="'$(ProductName)' == ''">$(Product)</ProductName>
+    <PublisherName Condition="'$(PublisherName)' == ''">$(Website)</PublisherName>
     <BuildInfoNamespace Condition="'$(BuildInfoNamespace)' == ''">$(RootNamespace)</BuildInfoNamespace>
     <!-- Proje adında tire gibi C#'ta geçersiz karakter varsa alt çizgi olur. -->
     <BuildInfoNamespace>$([System.Text.RegularExpressions.Regex]::Replace('$(BuildInfoNamespace)', '[^\w.]', '_'))</BuildInfoNamespace>
