@@ -175,6 +175,7 @@ namespace NebulaSimplePhotoEditor
                 Set("InputBackground", Argb(0x0D, 0, 0, 0));
                 Set("InputBorder", Argb(0x33, 0, 0, 0));
                 Set("AccentBrush", system ? accent : Rgb(0x1F, 0x6F, 0xEB));
+                Set("WarningBrush", Rgb(0xB4, 0x5F, 0x06));
             }
             else
             {
@@ -189,6 +190,7 @@ namespace NebulaSimplePhotoEditor
                 Set("InputBackground", Argb(0x26, 0xFF, 0xFF, 0xFF));
                 Set("InputBorder", Argb(0x40, 0xFF, 0xFF, 0xFF));
                 Set("AccentBrush", system ? accent : Rgb(0x3D, 0x8B, 0xFD));
+                Set("WarningBrush", Rgb(0xFF, 0xB9, 0x00));
             }
             // Vurgu rengi üzerindeki yazı: açık vurguda siyah, koyuda beyaz
             Color onAccent = system ? accent : Rgb(0x3D, 0x8B, 0xFD);

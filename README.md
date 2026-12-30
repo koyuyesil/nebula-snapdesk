@@ -9,6 +9,7 @@ Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10)
 - **Sol araç çubuğu**: Aç, farklı kaydet, geri al / yinele, sola / sağa döndür, yatay çevir.
 - **Üst şerit**: Görünüm ayarları (⚙), küçült, ekranı kapla, kapat pencere butonları.
 - **Sekmeler**: Birden çok resim seçilir, sürüklenir ya da yapıştırılırsa her biri kendi sekmesinde açılır; pencere boyutu sekmeler arasında sabit kalır. Ekran alıntıları da yeni sekmede açılır.
+- **Toplu işlem çubuğu**: En-boy oranı, perspektif ve beyazlatma tüm sekmelere ya da yalnızca etkin sekmeye uygulanır. Köşeler her resimde otomatik bulunur; emin olunamayan sekme ⚠ ile işaretlenir. Köşeleri sürükleyip Enter ile onaylayın. Ayarlar kaydedene kadar resme işlenmez, **Önizle** sonucu gösterir.
 - **Dil**: İngilizce (varsayılan) ve Türkçe; ayarlardan yeniden başlatmadan değiştirilir.
 - **Tema ve çerçeve**: Açık / koyu / sistem teması. Sistem modunda Windows'un açık/koyu ayarı ve vurgu rengi kullanılır, değişince anında uyar. Çerçeve: buzlu cam (arkası bulanık, temaya / vurgu rengine göre renkli; varsayılan), şeffaf, opak ya da siyah; saydamlık ayarlanabilir. Tam ekranda çerçeve her zaman opaktır. Ayarlar `%AppData%\NebulaSimplePhotoEditor\settings.json` dosyasında saklanır.
 - **Pencere resme uyar**: Yakınlaştırınca pencere büyür, uzaklaştırınca küçülür; görünen pencere en fazla ekran genişliğinin %80'i ve ekran yüksekliği kadar olur, sonrasında yakınlaştırma pencere içinde sürer.
@@ -46,4 +47,5 @@ Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10)
 | Ctrl+Tab / Ctrl+Shift+Tab | Sonraki / önceki sekme |
 | Ctrl+W · orta tık | Sekmeyi kapat |
 | Enter / Esc | Uygula / iptal |
+| Enter (toplu perspektif açıkken) | Köşeleri onayla, sonraki ⚠ sekmeye geç |
 | F1 | Kısayol yardımı |

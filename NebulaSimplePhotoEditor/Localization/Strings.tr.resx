@@ -194,4 +194,29 @@
   <data name="Msg_UnsavedMany" xml:space="preserve"><value>{0} resimde kaydedilmemiş değişiklikler var.</value></data>
   <data name="Dialog_Review" xml:space="preserve"><value>Tek tek sor</value></data>
   <data name="Dialog_DiscardAll" xml:space="preserve"><value>Hiçbirini kaydetme</value></data>
+  <data name="Tab_NeedsReview" xml:space="preserve"><value>Köşeleri kontrol edin: sürükleyip Enter'a basın</value></data>
+  <data name="Batch_ScopeAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Batch_ScopeAllTip" xml:space="preserve"><value>Ayarlar açık olan tüm resimlere uygulanır</value></data>
+  <data name="Batch_ScopeThis" xml:space="preserve"><value>Bu sekme</value></data>
+  <data name="Batch_ScopeThisTip" xml:space="preserve"><value>Ayarlar yalnızca görünen resme uygulanır</value></data>
+  <data name="Batch_Ratio" xml:space="preserve"><value>En-boy oranı</value></data>
+  <data name="Batch_RatioTip" xml:space="preserve"><value>Sonucun en-boy oranı ve yönü</value></data>
+  <data name="Batch_Orientation" xml:space="preserve"><value>Yön</value></data>
+  <data name="Batch_Auto" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="Batch_Portrait" xml:space="preserve"><value>Dikey</value></data>
+  <data name="Batch_Landscape" xml:space="preserve"><value>Yatay</value></data>
+  <data name="Batch_Perspective" xml:space="preserve"><value>Perspektif</value></data>
+  <data name="Batch_PerspectiveTip" xml:space="preserve"><value>Belgenin köşelerini bulur, sayfayı seçilen orana göre düzleştirir</value></data>
+  <data name="Batch_Whiten" xml:space="preserve"><value>Beyazlat</value></data>
+  <data name="Batch_WhitenTip" xml:space="preserve"><value>Kağıdı beyazlatır, gölgeleri giderir, yazıyı netleştirir</value></data>
+  <data name="Batch_Preview" xml:space="preserve"><value>Önizle</value></data>
+  <data name="Batch_PreviewTip" xml:space="preserve"><value>Köşeler yerine sonucu göster</value></data>
+  <data name="Busy_Detect" xml:space="preserve"><value>Köşeler bulunuyor {0} / {1}…</value></data>
+  <data name="Busy_Preview" xml:space="preserve"><value>Önizleme hazırlanıyor…</value></data>
+  <data name="Busy_Render" xml:space="preserve"><value>Ayarlar uygulanıyor…</value></data>
+  <data name="Toast_CornersToCheck" xml:space="preserve"><value>Kontrol edilecek sekme: {0} (⚠) · köşeleri sürükleyin · Enter: onayla ve sonrakine geç</value></data>
+  <data name="Toast_CornersChecked" xml:space="preserve"><value>Tüm köşeler kontrol edildi</value></data>
+  <data name="Toast_CornersOnStage" xml:space="preserve"><value>Bu resimde perspektif zaten açık: köşeleri sürükleyin</value></data>
+  <data name="Help_ConfirmKeys" xml:space="preserve"><value>Enter (sekmelerde)</value></data>
+  <data name="Help_Confirm" xml:space="preserve"><value>Köşeleri onayla, sonraki ⚠ sekme</value></data>
 </root>

@@ -52,6 +52,7 @@ namespace NebulaSimplePhotoEditor
             {
                 LeaveMode();
                 BeginBusy("");
+                EditRecipe defaults = HasTabs ? batchDefaults : EditRecipe.Empty;
                 try
                 {
                     for (int i = 0; i < files.Length; i++)
@@ -64,6 +65,8 @@ namespace NebulaSimplePhotoEditor
                             {
                                 ImageDocument doc = ImageDocument.FromFile(ImageProcessor.Load(file), file);
                                 _ = doc.Thumbnail;      // küçük resmi de arka planda hazırla
+                                if (!defaults.IsEmpty)
+                                    doc.SetRecipe(doc.WithDetectedCorners(defaults));   // sekmelere verilmiş ortak ayarlar
                                 return doc;
                             }));
                         }
@@ -120,10 +123,12 @@ namespace NebulaSimplePhotoEditor
         private void ShowDocument(ImageDocument doc, bool keepCenter)
         {
             StopZoomAnimation();
+            CancelDrag();
+            ForgetPreview();
             document = doc;
             foreach (ImageDocument d in documents)
                 d.IsActive = ReferenceEquals(d, doc);
-            imageControl.Source = doc.Current;
+            imageControl.Source = StageBitmap();
             LoadFolderIfNeeded();
 
             FitWindowToImage(keepCenter);
@@ -147,6 +152,7 @@ namespace NebulaSimplePhotoEditor
         /// <summary>Açık düzenleme modundan çıkar; çizilmiş işaretler kaybolmasın diye önce resme işlenir (geri alınabilir).</summary>
         private void LeaveMode()
         {
+            CancelDrag();
             if (mode == EditMode.Markup)
                 ApplyMarkup();
             ExitMode();
@@ -248,6 +254,7 @@ namespace NebulaSimplePhotoEditor
             if (!HasTabs)
             {
                 tabbedStage = default;
+                batchDefaults = EditRecipe.Empty;
                 tabListPopup.IsOpen = false;
                 return;
             }

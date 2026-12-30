@@ -26,6 +26,9 @@
                             Width="22" Height="22" ToolTip="{l:T Tab_Close}" Click="TabClose_Click" />
                     <Ellipse x:Name="dirtyDot" DockPanel.Dock="Right" Width="6" Height="6" Margin="4,0,2,0"
                              Fill="{DynamicResource AccentBrush}" Visibility="Hidden" />
+                    <TextBlock x:Name="reviewMark" DockPanel.Dock="Right" Text="&#xE7BA;" FontFamily="{StaticResource IconFont}"
+                               FontSize="12" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}"
+                               ToolTip="{l:T Tab_NeedsReview}" Visibility="Collapsed" />
                     <TextBlock Text="{Binding DisplayName}" Margin="8,0,0,0" FontSize="12" FontFamily="Segoe UI"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 </DockPanel>
@@ -33,6 +36,9 @@
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsDirty}" Value="True">
                     <Setter TargetName="dirtyDot" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding NeedsReview}" Value="True">
+                    <Setter TargetName="reviewMark" Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -201,6 +207,39 @@
                         </ItemsControl>
                     </ScrollViewer>
                 </DockPanel>
+
+                <!-- Toplu oran ve yön seçimi -->
+                <Popup x:Name="ratioPopup" PlacementTarget="{Binding ElementName=btnRatio}" Placement="Top"
+                       StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                    <Border Style="{StaticResource FloatingPanel}" Padding="10,8" Margin="8,16,16,6">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,0,0,4" Text="{l:T Batch_Ratio}" />
+                            <StackPanel x:Name="aspectPanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="Free" Content="{l:T Crop_Free}"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="Square" Content="1:1"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="R4x3" Content="4:3"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="R3x2" Content="3:2"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="R16x9" Content="16:9"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="A4" Content="A4"
+                                             Checked="Aspect_Checked" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,10,0,4" Text="{l:T Batch_Orientation}" />
+                            <StackPanel x:Name="orientationPanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchorientation" Tag="Auto" Content="{l:T Batch_Auto}"
+                                             Checked="Orientation_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchorientation" Tag="Portrait" Content="{l:T Batch_Portrait}"
+                                             Checked="Orientation_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchorientation" Tag="Landscape" Content="{l:T Batch_Landscape}"
+                                             Checked="Orientation_Checked" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Popup>
 
                 <!-- Tüm sekmelerin listesi -->
                 <Popup x:Name="tabListPopup" PlacementTarget="{Binding ElementName=btnTabList}" Placement="Left"
@@ -388,6 +427,14 @@
                     </Grid>
                 </Border>
 
+                <!-- Toplu işlem çubuğu bilgi çubuğunun yerini alınca dosya bilgisi sahnenin köşesinde durur -->
+                <Border x:Name="stageInfo" Grid.Row="2" Grid.Column="1" Style="{StaticResource FloatingPanel}"
+                        HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10" Padding="10,4"
+                        IsHitTestVisible="False" Opacity="0.9" Visibility="Collapsed">
+                    <TextBlock x:Name="stageInfoText" Foreground="{DynamicResource ChromeForeground}" FontSize="11"
+                               TextTrimming="CharacterEllipsis" />
+                </Border>
+
                 <!-- Kısa bilgi mesajı (ör. "Panoya kopyalandı") -->
                 <Border x:Name="toast" Grid.Row="2" Grid.Column="1" Style="{StaticResource FloatingPanel}"
                         HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12" Padding="14,7"
@@ -408,6 +455,34 @@
                     <Border x:Name="infoPill" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"
                             VerticalAlignment="Center" Margin="12,0" Padding="12,6">
                         <TextBlock x:Name="infoText" Foreground="{DynamicResource ChromeForeground}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                    </Border>
+
+                    <!-- Toplu işlem: ayarlar kaydedene kadar resme işlenmez -->
+                    <Border x:Name="batchPanel" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Margin="12,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel x:Name="scopePanel" Orientation="Horizontal">
+                                <RadioButton x:Name="scopeAll" Style="{StaticResource ChipRadio}" GroupName="batchscope"
+                                             Content="{l:T Batch_ScopeAll}" ToolTip="{l:T Batch_ScopeAllTip}" Checked="Scope_Checked" />
+                                <RadioButton x:Name="scopeThis" Style="{StaticResource ChipRadio}" GroupName="batchscope"
+                                             Content="{l:T Batch_ScopeThis}" ToolTip="{l:T Batch_ScopeThisTip}" Checked="Scope_Checked" />
+                                <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            </StackPanel>
+                            <Button x:Name="btnRatio" Style="{StaticResource TextButton}" ToolTip="{l:T Batch_RatioTip}" Click="Ratio_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7A8;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="ratioText" Margin="7,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" FontSize="9" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <ToggleButton x:Name="batchPerspective" Style="{StaticResource ChipToggle}" Content="{l:T Batch_Perspective}"
+                                          ToolTip="{l:T Batch_PerspectiveTip}" Click="BatchPerspective_Click" />
+                            <ToggleButton x:Name="batchWhiten" Style="{StaticResource ChipToggle}" Content="{l:T Batch_Whiten}"
+                                          ToolTip="{l:T Batch_WhitenTip}" Click="BatchWhiten_Click" Margin="4,1,1,1" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <ToggleButton x:Name="batchPreview" Style="{StaticResource ChipToggle}" Content="{l:T Batch_Preview}"
+                                          ToolTip="{l:T Batch_PreviewTip}" Click="BatchPreview_Click" />
+                        </StackPanel>
                     </Border>
 
                     <!-- Kırpma seçenekleri -->

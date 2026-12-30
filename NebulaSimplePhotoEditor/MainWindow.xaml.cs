@@ -90,6 +90,7 @@ namespace NebulaSimplePhotoEditor
             InitializeTrayAndShortcuts();
             InitializeLanguage();
             InitializeTabs();
+            InitializeBatch();
             ShowPlaceholder();
 
             Loaded += async (_, _) =>
@@ -106,6 +107,9 @@ namespace NebulaSimplePhotoEditor
         {
             imageControl.Source = null;
             document = null;
+            batchDefaults = EditRecipe.Empty;
+            previewOn = false;
+            ForgetPreview();
             if (!isMaximized)
             {
                 Rect workArea = SystemParameters.WorkArea;
@@ -159,7 +163,8 @@ namespace NebulaSimplePhotoEditor
 
             try
             {
-                ImageProcessor.Save(document.Current, dialog.FileName);
+                Mouse.OverrideCursor = Cursors.Wait;
+                ImageProcessor.Save(document.Render(), dialog.FileName);
                 document.MarkSaved(dialog.FileName);
                 document.LoadFolder();
                 UpdateUi();
@@ -167,8 +172,13 @@ namespace NebulaSimplePhotoEditor
             }
             catch (Exception ex)
             {
+                Mouse.OverrideCursor = null;
                 MessageDialog.Show(this, Loc.F("Msg_SaveFailed", ex.Message), Loc.T("Msg_Error"), MessageBoxImage.Error);
                 return false;
+            }
+            finally
+            {
+                Mouse.OverrideCursor = null;
             }
         }
 
@@ -208,16 +218,7 @@ namespace NebulaSimplePhotoEditor
             if (document == null)
                 return;
             document.Apply(result);
-            ShowCurrent(refit);
-        }
-
-        /// <summary>Etkin belgenin piksellerini sahnede gösterir.</summary>
-        private void ShowCurrent(bool refit)
-        {
-            imageControl.Source = current;
-            if (refit)
-                FitWindowToImage(keepCenter: true);
-            UpdateUi();
+            RefreshStage(refit);
         }
 
         private void Undo() => StepHistory(d => d.CanUndo, d => d.Undo());
@@ -230,7 +231,7 @@ namespace NebulaSimplePhotoEditor
             ExitMode();
             BitmapSource before = document.Current;
             step(document);
-            ShowCurrent(SizeDiffers(before, document.Current));
+            RefreshStage(SizeDiffers(before, document.Current));
         }
 
         private static bool SizeDiffers(BitmapSource a, BitmapSource b) =>
@@ -258,11 +259,12 @@ namespace NebulaSimplePhotoEditor
             }
         }
 
-        private void BeginBusy(string message)
+        /// <param name="showNow">false: arayüz kilitlenir ama gösterge, iş uzarsa çağıran tarafından açılır.</param>
+        private void BeginBusy(string message, bool showNow = true)
         {
             isBusy = true;
             busyText.Text = message;
-            busyOverlay.Visibility = Visibility.Visible;
+            busyOverlay.Visibility = showNow ? Visibility.Visible : Visibility.Collapsed;
             layoutGrid.IsEnabled = false;
         }
 
@@ -819,12 +821,18 @@ namespace NebulaSimplePhotoEditor
             btnResize.Tag = mode == EditMode.Resize ? "active" : null;
             btnPerspective.Tag = mode == EditMode.Perspective ? "active" : null;
             perspectivePanel.Visibility = mode == EditMode.Perspective ? Visibility.Visible : Visibility.Collapsed;
-            perspectiveCanvas.Visibility = mode == EditMode.Perspective ? Visibility.Visible : Visibility.Collapsed;
+            perspectiveCanvas.Visibility = QuadVisible ? Visibility.Visible : Visibility.Collapsed;
             placeholder.Visibility = has ? Visibility.Collapsed : Visibility.Visible;
             cropPanel.Visibility = mode == EditMode.Crop ? Visibility.Visible : Visibility.Collapsed;
             resizePanel.Visibility = mode == EditMode.Resize ? Visibility.Visible : Visibility.Collapsed;
-            cropCanvas.Visibility = mode == EditMode.Crop ? Visibility.Visible : Visibility.Collapsed;
-            infoPill.Visibility = mode == EditMode.None ? Visibility.Visible : Visibility.Collapsed;
+            cropCanvas.Visibility = CropVisible ? Visibility.Visible : Visibility.Collapsed;
+            infoPill.Visibility = mode == EditMode.None && !BatchBarVisible ? Visibility.Visible : Visibility.Collapsed;
+
+            // Çubuktan düzeltirken boşluğa tıklamak köşe taşımaz, resmi kaydırır
+            perspectiveCanvas.Cursor = mode == EditMode.Perspective ? Cursors.Cross : null;
+            cropCanvas.Cursor = mode == EditMode.Crop ? Cursors.Cross : null;
+            UpdateBatchUi();
+            SyncReview();
 
             string fileName = DisplayName;
             Title = has ? $"{(IsDirty ? "• " : "")}{fileName} - Nebula" : "Nebula Simple Photo Editor";
@@ -835,14 +843,15 @@ namespace NebulaSimplePhotoEditor
         {
             if (current == null)
             {
-                infoText.Text = Loc.T("Info_NoImage");
+                infoText.Text = stageInfoText.Text = Loc.T("Info_NoImage");
                 return;
             }
             string fileName = DisplayName;
             string position = HasTabs
                 ? $"   ·   {documents.IndexOf(document!) + 1}/{documents.Count}"
                 : document is { FolderFiles.Count: > 1, FolderIndex: >= 0 } d ? $"   ·   {d.FolderIndex + 1}/{d.FolderFiles.Count}" : "";
-            infoText.Text = $"{(IsDirty ? "• " : "")}{fileName}   ·   {current.PixelWidth} × {current.PixelHeight}   ·   {Loc.Percent(zoom * 100)}{position}";
+            BitmapSource shown = Displayed ?? current;
+            infoText.Text = stageInfoText.Text = $"{(IsDirty ? "• " : "")}{fileName}   ·   {shown.PixelWidth} × {shown.PixelHeight}   ·   {Loc.Percent(zoom * 100)}{position}";
         }
 
         private void EnterMode(EditMode newMode)
@@ -953,7 +962,7 @@ namespace NebulaSimplePhotoEditor
 
         private void UpdateCropVisuals()
         {
-            if (mode != EditMode.Crop || current == null)
+            if (!CropVisible || current == null)
                 return;
 
             double k = ViewScale;
@@ -1055,7 +1064,10 @@ namespace NebulaSimplePhotoEditor
         {
             if (current == null)
                 return;
-            dragHandle = (e.OriginalSource as FrameworkElement)?.Tag as string ?? "new";
+            string? handle = (e.OriginalSource as FrameworkElement)?.Tag as string;
+            if (handle == null && ReviewingCrop)
+                return;
+            dragHandle = handle ?? "new";
             dragStartView = e.GetPosition(cropCanvas);
             dragStartRect = cropPx;
             cropCanvas.CaptureMouse();
@@ -1091,8 +1103,12 @@ namespace NebulaSimplePhotoEditor
 
         private void CropCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
+            if (dragHandle == null)
+                return;
             dragHandle = null;
             cropCanvas.ReleaseMouseCapture();
+            if (ReviewingCrop)
+                CommitCrop();
             e.Handled = true;
         }
 
@@ -1224,7 +1240,7 @@ namespace NebulaSimplePhotoEditor
 
         private void UpdateQuadVisuals()
         {
-            if (mode != EditMode.Perspective || current == null)
+            if (!QuadVisible || current == null)
                 return;
 
             double k = ViewScale;
@@ -1272,6 +1288,10 @@ namespace NebulaSimplePhotoEditor
             {
                 quadDragIndex = index;
             }
+            else if (ReviewingCorners)
+            {
+                return;
+            }
             else
             {
                 // Boş bir yere tıklanırsa en yakın köşe oraya taşınır
@@ -1292,8 +1312,12 @@ namespace NebulaSimplePhotoEditor
 
         private void PerspectiveCanvas_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
+            if (quadDragIndex < 0)
+                return;
             quadDragIndex = -1;
             perspectiveCanvas.ReleaseMouseCapture();
+            if (ReviewingCorners)
+                CommitCorners();
             e.Handled = true;
         }
 
@@ -1324,7 +1348,7 @@ namespace NebulaSimplePhotoEditor
             await RunBusyAsync(Loc.T("Busy_Perspective"), src => ImageProcessor.PerspectiveCorrect(src, corners), refit: true);
         }
 
-        private void Perspective_Click(object sender, RoutedEventArgs e) => EnterMode(EditMode.Perspective);
+        private async void Perspective_Click(object sender, RoutedEventArgs e) => await EnterToolAsync(EditMode.Perspective);
         private async void ApplyPerspective_Click(object sender, RoutedEventArgs e) => await ApplyPerspectiveAsync();
         private void PerspectiveReset_Click(object sender, RoutedEventArgs e) => SetQuad(DefaultQuad());
 
@@ -1413,29 +1437,37 @@ namespace NebulaSimplePhotoEditor
         private void RotateRight_Click(object sender, RoutedEventArgs e) => RotateRight();
         private void Flip_Click(object sender, RoutedEventArgs e) => Flip();
 
+        /// <summary>Döndürme / çevirme: bekleyen ayarlar (köşeler, kırpma alanı) resimle birlikte dönüşür.</summary>
+        private void TransformDocument(BitmapSource result, EditRecipe recipe)
+        {
+            CancelDrag();
+            document?.Apply(result, recipe);
+            RefreshStage(refit: true);
+        }
+
         private void RotateLeft()
         {
             if (current == null || isBusy) return;
             ExitMode();
-            ApplyEdit(ImageProcessor.Rotate(current, 270), refit: true);
+            TransformDocument(ImageProcessor.Rotate(current, 270), Recipe.Rotated(clockwise: false, current.PixelWidth, current.PixelHeight));
         }
 
         private void RotateRight()
         {
             if (current == null || isBusy) return;
             ExitMode();
-            ApplyEdit(ImageProcessor.Rotate(current, 90), refit: true);
+            TransformDocument(ImageProcessor.Rotate(current, 90), Recipe.Rotated(clockwise: true, current.PixelWidth, current.PixelHeight));
         }
 
         private void Flip()
         {
             if (current == null || isBusy) return;
             ExitMode();
-            ApplyEdit(ImageProcessor.FlipHorizontal(current), refit: false);
+            TransformDocument(ImageProcessor.FlipHorizontal(current), Recipe.FlippedHorizontally(current.PixelWidth));
         }
 
-        private void Crop_Click(object sender, RoutedEventArgs e) => EnterMode(EditMode.Crop);
-        private void Resize_Click(object sender, RoutedEventArgs e) => EnterMode(EditMode.Resize);
+        private async void Crop_Click(object sender, RoutedEventArgs e) => await EnterToolAsync(EditMode.Crop);
+        private async void Resize_Click(object sender, RoutedEventArgs e) => await EnterToolAsync(EditMode.Resize);
         private void ApplyCrop_Click(object sender, RoutedEventArgs e) => ApplyCrop();
         private async void ApplyResize_Click(object sender, RoutedEventArgs e) => await ApplyResizeAsync();
         private void CancelMode_Click(object sender, RoutedEventArgs e) => ExitMode();
@@ -1444,6 +1476,13 @@ namespace NebulaSimplePhotoEditor
         private async Task EnhanceAsync()
         {
             ExitMode();
+            if (document != null && !isBusy && !Recipe.IsEmpty)
+            {
+                // Bekleyen ayar varken beyazlatma da ayar olarak eklenir / kaldırılır (yalnızca bu resimde)
+                document.SetRecipe(Recipe with { Whiten = !Recipe.Whiten });
+                RefreshStage(refit: false);
+                return;
+            }
             await RunBusyAsync(Loc.T("Busy_Enhance"), ImageProcessor.EnhanceDocument, refit: false);
         }
 
@@ -1502,7 +1541,8 @@ namespace NebulaSimplePhotoEditor
         private bool IsOverPopup() =>
             (settingsPopup.IsOpen && settingsPopup.Child.IsMouseOver) ||
             (snipPopup.IsOpen && snipPopup.Child.IsMouseOver) ||
-            (tabListPopup.IsOpen && tabListPopup.Child.IsMouseOver);
+            (tabListPopup.IsOpen && tabListPopup.Child.IsMouseOver) ||
+            (ratioPopup.IsOpen && ratioPopup.Child.IsMouseOver);
 
         private void Window_MouseWheel(object sender, MouseWheelEventArgs e)
         {
@@ -1596,16 +1636,17 @@ namespace NebulaSimplePhotoEditor
                 case Key.Right when mode == EditMode.None: Navigate(1); break;
 
                 // Düzenleme (tek tuş)
-                case Key.C when plain && mode != EditMode.Crop: EnterMode(EditMode.Crop); break;
-                case Key.P when plain: EnterMode(EditMode.Perspective); break;
-                case Key.M when plain: EnterMode(EditMode.Markup); break;
-                case Key.B when plain: EnterMode(EditMode.Resize); break;
+                case Key.C when plain && mode != EditMode.Crop: await EnterToolAsync(EditMode.Crop); break;
+                case Key.P when plain: await EnterToolAsync(EditMode.Perspective); break;
+                case Key.M when plain: await EnterToolAsync(EditMode.Markup); break;
+                case Key.B when plain: await EnterToolAsync(EditMode.Resize); break;
                 case Key.E when plain && mode == EditMode.None: await EnhanceAsync(); break;
                 case Key.R when plain && shift:
                 case Key.L when plain: RotateLeft(); break;
                 case Key.R when plain: RotateRight(); break;
                 case Key.H when plain: Flip(); break;
 
+                case Key.Enter when mode == EditMode.None && Recipe.Perspective: ConfirmCorners(); break;
                 case Key.Enter when mode == EditMode.Crop: ApplyCrop(); break;
                 case Key.Enter when mode == EditMode.Perspective: await ApplyPerspectiveAsync(); break;
                 case Key.Enter when mode == EditMode.Markup: ApplyMarkup(); break;

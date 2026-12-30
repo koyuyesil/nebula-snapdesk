@@ -14,24 +14,33 @@ namespace NebulaSimplePhotoEditor
     {
         public const int MaxHistory = 30;
 
-        private readonly List<BitmapSource> undoHistory = [];
-        private readonly List<BitmapSource> redoHistory = [];
-        private BitmapSource? savedVersion;
+        /// <summary>Geri alınabilen durum: pikseller ve henüz işlenmemiş ayarlar.</summary>
+        private readonly record struct State(BitmapSource Pixels, EditRecipe Recipe);
+
+        private readonly List<State> undoHistory = [];
+        private readonly List<State> redoHistory = [];
+        private State state;
+        private State? saved;
+        private (BitmapSource Pixels, Quad? Corners, bool Certain)? detection;
         private BitmapSource? thumbnail, thumbnailSource;
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        private ImageDocument(BitmapSource bitmap) => Current = bitmap;
+        private ImageDocument(BitmapSource bitmap) => state = new(bitmap, EditRecipe.Empty);
 
         /// <summary>Dosyadan açılan, henüz değiştirilmemiş resim.</summary>
         public static ImageDocument FromFile(BitmapSource bitmap, string path) =>
-            new(bitmap) { savedVersion = bitmap, FilePath = path };
+            new(bitmap) { saved = new(bitmap, EditRecipe.Empty), FilePath = path };
 
         /// <summary>Henüz dosyası olmayan resim (ekran alıntısı, panodan yapıştırma); kaydedilmemiş sayılır.</summary>
         public static ImageDocument Untitled(BitmapSource bitmap, string name) =>
             new(bitmap) { UntitledName = name };
 
-        public BitmapSource Current { get; private set; }
+        /// <summary>Ayarlar (<see cref="Recipe"/>) uygulanmamış pikseller.</summary>
+        public BitmapSource Current => state.Pixels;
+        public EditRecipe Recipe => state.Recipe;
+        public bool NeedsReview => Recipe.NeedsReview;
+
         public string? FilePath { get; private set; }
         public string? UntitledName { get; private set; }
         public string DisplayName => FilePath != null ? Path.GetFileName(FilePath) : UntitledName ?? "";
@@ -39,7 +48,8 @@ namespace NebulaSimplePhotoEditor
         /// <summary>Sekmenin ipucu: tam yol, dosyası yoksa ad.</summary>
         public string TabToolTip => FilePath ?? DisplayName;
 
-        public bool IsDirty => !ReferenceEquals(Current, savedVersion);
+        public bool IsDirty => saved is not { } s || !ReferenceEquals(s.Pixels, Current) ||
+            (s.Recipe != Recipe && !(s.Recipe.IsEmpty && Recipe.IsEmpty));
         public bool CanUndo => undoHistory.Count > 0;
         public bool CanRedo => redoHistory.Count > 0;
 
@@ -83,15 +93,52 @@ namespace NebulaSimplePhotoEditor
         public IReadOnlyList<string> FolderFiles { get; private set; } = [];
         public int FolderIndex { get; private set; } = -1;
 
-        public void Apply(BitmapSource result)
+        /// <summary>Yeni pikseller. Ayarlar resme işlendiyse <paramref name="recipe"/> boş kalır.</summary>
+        public void Apply(BitmapSource result, EditRecipe? recipe = null) => Push(new(result, recipe ?? EditRecipe.Empty));
+
+        /// <summary>Ayarları değiştirir (geri alınabilir). Değişiklik yoksa geçmişe adım eklenmez.</summary>
+        public void SetRecipe(EditRecipe recipe)
         {
-            undoHistory.Add(Current);
+            if (recipe != Recipe)
+                Push(new(Current, recipe));
+        }
+
+        private void Push(State next)
+        {
+            undoHistory.Add(state);
             if (undoHistory.Count > MaxHistory)
                 undoHistory.RemoveAt(0);
             redoHistory.Clear();
-            Current = result;
+            state = next;
             ContentChanged();
         }
+
+        /// <summary>
+        /// Perspektif açıksa köşeleri otomatik bulup tarife ekler; kullanıcının yerleştirdiği köşelere dokunmaz.
+        /// Algılama yavaş olabilir (arka planda çağrılmalı); sonuç aynı pikseller için saklanır.
+        /// </summary>
+        public EditRecipe WithDetectedCorners(EditRecipe recipe)
+        {
+            if (recipe.CornerSource == CornerSource.User)
+                return recipe;
+            if (!recipe.Perspective)
+                return recipe with { Corners = null, CornerSource = CornerSource.None, Confirmed = false };
+            BitmapSource pixels = Current;
+            if (detection is not { } d || !ReferenceEquals(d.Pixels, pixels))
+            {
+                var found = ImageProcessor.DetectDocumentCorners(pixels);
+                d = (pixels, found is { } f ? Quad.From(f.Corners) : null, found?.Certain == true);
+                detection = d;
+            }
+            return recipe with
+            {
+                Corners = d.Corners,
+                CornerSource = d.Corners == null ? CornerSource.None : d.Certain ? CornerSource.Detected : CornerSource.Uncertain
+            };
+        }
+
+        /// <summary>Kaydedilecek / kopyalanacak sonuç: pikseller ve ayarlar birlikte.</summary>
+        public BitmapSource Render() => Recipe.IsEmpty ? Current : RecipeRenderer.Render(Current, Recipe);
 
         /// <summary>Pikseller ya da dosya bilgisi değişti: sekmedeki tüm bilgiler yenilenir.</summary>
         private void ContentChanged()
@@ -103,22 +150,29 @@ namespace NebulaSimplePhotoEditor
         public bool Undo() => Step(undoHistory, redoHistory);
         public bool Redo() => Step(redoHistory, undoHistory);
 
-        private bool Step(List<BitmapSource> from, List<BitmapSource> to)
+        private bool Step(List<State> from, List<State> to)
         {
             if (from.Count == 0)
                 return false;
-            to.Add(Current);
-            Current = from[^1];
+            to.Add(state);
+            state = from[^1];
             from.RemoveAt(from.Count - 1);
             ContentChanged();
             return true;
         }
 
+        /// <summary>
+        /// Kaydedildi olarak işaretler. İşlenmemiş ayar varsa dosyadaki sonuç <see cref="Current"/> ile aynı değildir;
+        /// belge kaynağına bağlı kalır, böylece ayarlar değiştirilip yeniden kaydedilebilir.
+        /// </summary>
         public void MarkSaved(string path)
         {
-            savedVersion = Current;
-            FilePath = path;
-            UntitledName = null;
+            saved = state;
+            if (Recipe.IsEmpty)
+            {
+                FilePath = path;
+                UntitledName = null;
+            }
             ContentChanged();
         }
 

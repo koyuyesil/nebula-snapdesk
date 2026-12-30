@@ -302,13 +302,22 @@ namespace NebulaSimplePhotoEditor
         /// Belgenin dört köşesi (TL, TR, BR, BL; resim piksel koordinatları) verilen dörtgeni
         /// dikdörtgene açar: eğik çekilmiş fotoğraf, düz taranmış gibi olur.
         /// </summary>
-        public static BitmapSource PerspectiveCorrect(BitmapSource source, Point[] corners)
+        /// <param name="ratioFor">Doğal çıktı boyutundan istenen en-boy oranını döner (null: doğal boyut kalır).</param>
+        public static BitmapSource PerspectiveCorrect(BitmapSource source, Point[] corners, Func<double, double, double?>? ratioFor = null)
         {
             byte[] src = GetPixels(source, out int sw, out int sh);
 
             static double Dist(Point a, Point b) => (a - b).Length;
             int dw = (int)Math.Round(Math.Max(Dist(corners[0], corners[1]), Dist(corners[3], corners[2])));
             int dh = (int)Math.Round(Math.Max(Dist(corners[0], corners[3]), Dist(corners[1], corners[2])));
+            if (ratioFor?.Invoke(dw, dh) is { } ratio)
+            {
+                // Hiçbir yönde çözünürlük kaybetmemek için kısa kalan kenar uzatılır
+                if (dw > dh * ratio)
+                    dh = (int)Math.Round(dw / ratio);
+                else
+                    dw = (int)Math.Round(dh * ratio);
+            }
             dw = Math.Clamp(dw, 1, 20000);
             dh = Math.Clamp(dh, 1, 20000);
 
@@ -390,7 +399,13 @@ namespace NebulaSimplePhotoEditor
         /// Basit belge algılama: küçültülmüş gri resimde Otsu eşiğiyle parlak (kağıt) bölgeyi ayırır,
         /// en büyük bağlı bölgenin uç noktalarını köşe olarak alır. Bulamazsa null döner.
         /// </summary>
-        public static Point[]? DetectDocument(BitmapSource source)
+        public static Point[]? DetectDocument(BitmapSource source) => DetectDocumentCorners(source)?.Corners;
+
+        /// <summary>
+        /// Köşelerle birlikte sonucun güvenilir olup olmadığını döner: parlak bölge gerçekten dörtgense
+        /// alanı, köşelerin çizdiği dörtgeninkine yakındır.
+        /// </summary>
+        public static (Point[] Corners, bool Certain)? DetectDocumentCorners(BitmapSource source)
         {
             byte[] px = GetPixels(source, out int w, out int h);
             int scale = Math.Max(1, (int)Math.Ceiling(Math.Max(w, h) / 320.0));
@@ -476,9 +491,19 @@ namespace NebulaSimplePhotoEditor
             // Uç noktalar: sol üst = min(x+y), sağ alt = max(x+y), sağ üst = max(x-y), sol alt = min(x-y)
             Point tl = default, tr = default, br = default, bl = default;
             double minSum = double.MaxValue, maxSum = double.MinValue, maxDiff = double.MinValue, minDiff = double.MaxValue;
+            // Satırın ilk ve son pikseli arası sayılır: sayfadaki koyu resim ve yazılar alanı küçültmesin
+            double area = 0;
+            int rowOf = -1, rowStart = 0, rowEnd = 0;
             for (int i = 0; i < label.Length; i++)
             {
                 if (label[i] != bestLabel) continue;
+                if (i / sw != rowOf)
+                {
+                    if (rowOf >= 0) area += rowEnd - rowStart + 1;
+                    rowOf = i / sw;
+                    rowStart = i % sw;
+                }
+                rowEnd = i % sw;
                 double x = i % sw + 0.5, y = i / sw + 0.5;
                 double s = x + y, d = x - y;
                 if (s < minSum) { minSum = s; tl = new Point(x, y); }
@@ -487,10 +512,17 @@ namespace NebulaSimplePhotoEditor
                 if (d < minDiff) { minDiff = d; bl = new Point(x, y); }
             }
 
+            area += rowEnd - rowStart + 1;
+
+            double quadArea = Math.Abs((br.X - tl.X) * (bl.Y - tr.Y) - (bl.X - tr.X) * (br.Y - tl.Y)) / 2;
+            // Köşe resmin kenarındaysa sayfa kadrajdan taşmış ya da ışık farkı sayfa sanılmış olabilir
+            bool touchesEdge = new[] { tl, tr, br, bl }.Any(p => p.X < 1 || p.Y < 1 || p.X > sw - 1 || p.Y > sh - 1);
+            bool certain = !touchesEdge && quadArea > 0 && area / quadArea is > 0.88 and < 1.12;
+
             Point[] corners = new[] { tl, tr, br, bl }
                 .Select(p => new Point(Math.Clamp(p.X * scale, 0, w), Math.Clamp(p.Y * scale, 0, h)))
                 .ToArray();
-            return IsConvexQuad(corners) ? corners : null;
+            return IsConvexQuad(corners) ? (corners, certain) : null;
         }
 
         #endregion

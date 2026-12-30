@@ -144,9 +144,9 @@ namespace NebulaSimplePhotoEditor
 
         private void CopyToClipboard()
         {
-            if (current == null)
+            if (document == null)
                 return;
-            if (TrySetClipboard(current))
+            if (TrySetClipboard(document.Render()))
                 ShowToast(Loc.T("Toast_Copied"));
         }
 
@@ -301,6 +301,7 @@ namespace NebulaSimplePhotoEditor
                     ("C · P · B · E", Loc.T("Help_EditTools")),
                     ("L / R · H", Loc.T("Help_RotateFlip")),
                     ("Enter / Esc", Loc.T("Help_ApplyCancel")),
+                    (Loc.T("Help_ConfirmKeys"), Loc.T("Help_Confirm")),
                 }),
                 (Loc.T("Help_Markup"), new[]
                 {

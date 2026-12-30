@@ -24,6 +24,7 @@
 
         <SolidColorBrush x:Key="AccentBrush" Color="#FF3D8BFD" />
         <SolidColorBrush x:Key="OnAccentBrush" Color="White" />
+        <SolidColorBrush x:Key="WarningBrush" Color="#FFFFB900" />
 
         <!-- "SELECT IMAGE" ve başlık için nebula gradyanı -->
         <LinearGradientBrush x:Key="NebulaGradient" StartPoint="0,0" EndPoint="1,1">
@@ -285,6 +286,9 @@
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="overlay" Property="Background" Value="{DynamicResource ChromeHover}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

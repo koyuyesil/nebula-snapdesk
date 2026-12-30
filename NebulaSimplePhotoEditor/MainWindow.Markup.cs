@@ -42,7 +42,7 @@ namespace NebulaSimplePhotoEditor
         private int lockPrefix;
         private int lockAxis;                         // 0: henüz belirlenmedi, 1: yatay, 2: dikey
 
-        private void Markup_Click(object sender, RoutedEventArgs e) => EnterMode(EditMode.Markup);
+        private async void Markup_Click(object sender, RoutedEventArgs e) => await EnterToolAsync(EditMode.Markup);
         private void ApplyMarkup_Click(object sender, RoutedEventArgs e) => ApplyMarkup();
         private void UndoStroke_Click(object sender, RoutedEventArgs e) => UndoStroke();
 

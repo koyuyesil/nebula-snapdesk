@@ -194,4 +194,29 @@
   <data name="Msg_UnsavedMany" xml:space="preserve"><value>{0} images have unsaved changes.</value></data>
   <data name="Dialog_Review" xml:space="preserve"><value>Review each</value></data>
   <data name="Dialog_DiscardAll" xml:space="preserve"><value>Discard all</value></data>
+  <data name="Tab_NeedsReview" xml:space="preserve"><value>Check the corners: drag them, then press Enter</value></data>
+  <data name="Batch_ScopeAll" xml:space="preserve"><value>All tabs</value></data>
+  <data name="Batch_ScopeAllTip" xml:space="preserve"><value>Settings apply to every open image</value></data>
+  <data name="Batch_ScopeThis" xml:space="preserve"><value>This tab</value></data>
+  <data name="Batch_ScopeThisTip" xml:space="preserve"><value>Settings apply only to the image shown</value></data>
+  <data name="Batch_Ratio" xml:space="preserve"><value>Aspect ratio</value></data>
+  <data name="Batch_RatioTip" xml:space="preserve"><value>Aspect ratio and orientation of the result</value></data>
+  <data name="Batch_Orientation" xml:space="preserve"><value>Orientation</value></data>
+  <data name="Batch_Auto" xml:space="preserve"><value>Auto</value></data>
+  <data name="Batch_Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="Batch_Landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="Batch_Perspective" xml:space="preserve"><value>Perspective</value></data>
+  <data name="Batch_PerspectiveTip" xml:space="preserve"><value>Finds the document corners and flattens the page to the chosen ratio</value></data>
+  <data name="Batch_Whiten" xml:space="preserve"><value>Whiten</value></data>
+  <data name="Batch_WhitenTip" xml:space="preserve"><value>Whitens the paper, removes shadows, sharpens text</value></data>
+  <data name="Batch_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Batch_PreviewTip" xml:space="preserve"><value>Show the result instead of the corners</value></data>
+  <data name="Busy_Detect" xml:space="preserve"><value>Finding corners {0} / {1}…</value></data>
+  <data name="Busy_Preview" xml:space="preserve"><value>Preparing preview…</value></data>
+  <data name="Busy_Render" xml:space="preserve"><value>Applying settings…</value></data>
+  <data name="Toast_CornersToCheck" xml:space="preserve"><value>Tabs to check: {0} (⚠) · drag the corners · Enter: confirm and go to the next</value></data>
+  <data name="Toast_CornersChecked" xml:space="preserve"><value>All corners are checked</value></data>
+  <data name="Toast_CornersOnStage" xml:space="preserve"><value>Perspective is already on for this image: drag the corners</value></data>
+  <data name="Help_ConfirmKeys" xml:space="preserve"><value>Enter (tabs)</value></data>
+  <data name="Help_Confirm" xml:space="preserve"><value>Confirm corners, next ⚠ tab</value></data>
 </root>
