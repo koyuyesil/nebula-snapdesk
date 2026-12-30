@@ -25,7 +25,7 @@ Windows için çerçevesiz görünümlü, hafif bir resim görüntüleyici ve d�
 ## Özellikler
 
 - **Perspektif düzeltme**: Eğik çekilmiş sayfayı taranmış gibi düzleştirir.
-- **Belge iyileştirme**: Gölgeleri ve sarı tonu giderir, kağıdı beyazlatır, yazıyı koyulaştırır; renkli mürekkebi korur.
+- **Belge iyileştirme**: Gölgeleri ve sarı tonu giderir, kağıdı beyazlatır, yazıyı koyulaştırır; renkli mürekkebi, başlık bantlarını ve resimleri korur.
 - Sabit oranlı **kırpma** (1:1, 4:3, 3:2, 16:9, A4), piksel ya da yüzdeyle **boyutlandırma**, **döndürme** ve **çevirme**.
 - **İşaretleme**: Kalem, vurgulayıcı ve silgi; 6 renk, 3 kalınlık. Düz çizgi için Shift basılı tutulur.
 - **Ekran alıntısı**: Serbest biçim, dikdörtgen, pencere ya da tam ekran; Ctrl+PrtSc ile her yerden. Panoya kopyalanır ve düzenleyicide açılır.

@@ -608,7 +608,16 @@ namespace NebulaSimplePhotoEditor
 
             // Renkli mürekkebin (mavi kalem, mühür) arka planı boyamaması için kanallar ayrı ayrı değil,
             // pencere içindeki en parlak (kağıt) pikselin rengi birlikte alınır.
-            background = MaxFilterByLuminance(background, sw, sh, 5);
+            const int TextRadius = 5;
+            float[][] cells = background;
+            background = MaxFilterByLuminance(cells, sw, sh, TextRadius);
+            // Pencereden geniş koyu / renkli alanlar (başlık bandı, resim) yazı gibi silinmez; kağıt sayılırsa beyaza çekilir.
+            bool[] paper = FindPaper(background, sw, sh);
+            FillFromPaper(background, paper, sw, sh);
+            // Filtre alanları TextRadius kadar daraltmış, içlerindeki açık renk yazının çevresini de kağıt gibi göstermişti
+            bool[] content = Grow(Array.ConvertAll(paper, p => !p), sw, sh, TextRadius);
+            ExtendContent(content, cells, background, sw, sh);
+            bool[] nearContent = Grow(content, sw, sh, 1);
             Parallel.For(0, 3, c =>
             {
                 float[] plane = BoxBlur(background[c], sw, sh, 6);
@@ -622,13 +631,16 @@ namespace NebulaSimplePhotoEditor
             var yi0 = new int[h]; var yi1 = new int[h]; var yf = new float[h];
             for (int y = 0; y < h; y++) Bilinear(y, scale, sh, out yi0[y], out yi1[y], out yf[y]);
 
-            float SampleBackground(int c, int x, int y)
+            float[] contentWeight = Array.ConvertAll(content, c => c ? 1f : 0f);
+
+            float SampleBackground(int c, int x, int y) => Math.Max(1f, Sample(background[c], x, y));
+
+            float Sample(float[] p, int x, int y)
             {
-                float[] p = background[c];
                 int r0 = yi0[y] * sw, r1 = yi1[y] * sw;
                 float top = p[r0 + xi0[x]] + (p[r0 + xi1[x]] - p[r0 + xi0[x]]) * xf[x];
                 float bottom = p[r1 + xi0[x]] + (p[r1 + xi1[x]] - p[r1 + xi0[x]]) * xf[x];
-                return Math.Max(1f, top + (bottom - top) * yf[y]);
+                return top + (bottom - top) * yf[y];
             }
 
             // --- 2. Siyah noktayı bulmak için normalize edilmiş parlaklık histogramı (örneklemeli)
@@ -640,6 +652,8 @@ namespace NebulaSimplePhotoEditor
             {
                 for (int x = 0; x < w; x += step)
                 {
+                    if (nearContent[y / scale * sw + x / scale])
+                        continue;       // siyah nokta yazıdan bulunur; koyu bir bant onu kaydırmasın
                     int p = (y * w + x) * 4;
                     double lum = 0.114 * Math.Min(1, px[p] / SampleBackground(0, x, y))
                                + 0.587 * Math.Min(1, px[p + 1] / SampleBackground(1, x, y))
@@ -670,6 +684,8 @@ namespace NebulaSimplePhotoEditor
                 lut[i] = (float)(Math.Pow(t, Gamma) * 255.0);
             }
 
+            static float Natural(float ratio) => Math.Min(255f, ratio * (float)(255 / WhitePoint));
+
             // --- 3. Çıkış
             var output = new byte[px.Length];
             Parallel.For(0, h, y =>
@@ -677,19 +693,297 @@ namespace NebulaSimplePhotoEditor
                 for (int x = 0; x < w; x++)
                 {
                     int p = (y * w + x) * 4;
-                    float b = lut[Math.Min(Bins - 1, (int)(px[p] / SampleBackground(0, x, y) * (Bins - 1)))];
-                    float g = lut[Math.Min(Bins - 1, (int)(px[p + 1] / SampleBackground(1, x, y) * (Bins - 1)))];
-                    float r = lut[Math.Min(Bins - 1, (int)(px[p + 2] / SampleBackground(2, x, y) * (Bins - 1)))];
+                    float rb = px[p] / SampleBackground(0, x, y);
+                    float rg = px[p + 1] / SampleBackground(1, x, y);
+                    float rr = px[p + 2] / SampleBackground(2, x, y);
+                    float b = lut[Math.Min(Bins - 1, (int)(rb * (Bins - 1)))];
+                    float g = lut[Math.Min(Bins - 1, (int)(rg * (Bins - 1)))];
+                    float r = lut[Math.Min(Bins - 1, (int)(rr * (Bins - 1)))];
+                    double saturation = Saturation;
+
+                    // Geniş renkli alan ve resimler yazı gibi koyulaştırılmaz, yalnızca ışığı düzeltilir
+                    float natural = Sample(contentWeight, x, y);
+                    if (natural > 0)
+                    {
+                        b += (Natural(rb) - b) * natural;
+                        g += (Natural(rg) - g) * natural;
+                        r += (Natural(rr) - r) * natural;
+                        saturation += (1 - Saturation) * natural;
+                    }
 
                     float gray = 0.114f * b + 0.587f * g + 0.299f * r;
-                    output[p] = ClampByte(gray + (b - gray) * Saturation);
-                    output[p + 1] = ClampByte(gray + (g - gray) * Saturation);
-                    output[p + 2] = ClampByte(gray + (r - gray) * Saturation);
+                    output[p] = ClampByte(gray + (b - gray) * saturation);
+                    output[p + 1] = ClampByte(gray + (g - gray) * saturation);
+                    output[p + 2] = ClampByte(gray + (r - gray) * saturation);
                     output[p + 3] = px[p + 3];
                 }
             });
 
             return Create(output, w, h);
+        }
+
+        /// <summary>
+        /// Arka plan haritasında kağıt olan hücreleri bulur. Işık kağıt üzerinde yavaş değişir; bu yüzden harita, komşular arasında
+        /// ani parlaklık ya da renk farkı olmayan bölgelere ayrılır. En büyük ve parlak bölge kağıttır. Diğerleri yalnızca
+        /// kağıtla aynı tondaysa ve çok koyu değilse (sert kenarlı gölge, bantla ayrılmış sayfa parçası) kağıt sayılır.
+        /// </summary>
+        private static bool[] FindPaper(float[][] map, int w, int h)
+        {
+            const float MinStep = 0.85f, MaxColorStep = 0.06f;          // komşu hücreler arasında
+            const float MinShadow = 0.5f, MaxColorShift = 0.12f;        // bölge ile kağıt arasında
+
+            float Lum(float[][] m, int i) => Math.Max(1f, 0.114f * m[0][i] + 0.587f * m[1][i] + 0.299f * m[2][i]);
+            float ColorDifference(float[][] a, int i, float[][] b, int j)
+            {
+                float la = Lum(a, i), lb = Lum(b, j), max = 0;
+                for (int c = 0; c < 3; c++)
+                    max = Math.Max(max, Math.Abs(a[c][i] / la - b[c][j] / lb));
+                return max;
+            }
+            bool Smooth(int i, int j)
+            {
+                float a = Lum(map, i), b = Lum(map, j);
+                return Math.Min(a, b) >= MinStep * Math.Max(a, b) && ColorDifference(map, i, map, j) <= MaxColorStep;
+            }
+
+            // Bölgelere ayırma
+            var region = new int[w * h];
+            Array.Fill(region, -1);
+            var weights = new List<double>();
+            var queue = new Queue<int>();
+            for (int start = 0; start < region.Length; start++)
+            {
+                if (region[start] >= 0)
+                    continue;
+                int id = weights.Count;
+                double weight = 0;
+                region[start] = id;
+                queue.Enqueue(start);
+                while (queue.TryDequeue(out int i))
+                {
+                    weight += (double)Lum(map, i) * Lum(map, i);
+                    int x = i % w;
+                    if (x > 0) Visit(i, i - 1);
+                    if (x < w - 1) Visit(i, i + 1);
+                    if (i >= w) Visit(i, i - w);
+                    if (i < region.Length - w) Visit(i, i + w);
+                }
+                weights.Add(weight);
+
+                void Visit(int from, int to)
+                {
+                    if (region[to] >= 0 || !Smooth(from, to))
+                        return;
+                    region[to] = id;
+                    queue.Enqueue(to);
+                }
+            }
+
+            int main = weights.IndexOf(weights.Max());
+            bool[] paper = Array.ConvertAll(region, id => id == main);
+            if (weights.Count == 1)
+                return paper;
+
+            // Diğer bölgeleri, bulundukları yerdeki beklenen kağıt rengiyle karşılaştır
+            float[][] expected = Array.ConvertAll(map, plane => (float[])plane.Clone());
+            FillFromPaper(expected, paper, w, h);
+            var count = new int[weights.Count];
+            var ratio = new double[weights.Count];
+            var shift = new double[weights.Count];
+            var solid = new bool[weights.Count];        // kenar geçişindeki ince şeritler değil, gerçek alan
+            for (int i = 0; i < region.Length; i++)
+            {
+                int id = region[i];
+                count[id]++;
+                ratio[id] += Lum(map, i) / Lum(expected, i);
+                shift[id] += ColorDifference(map, i, expected, i);
+                solid[id] = solid[id] || IsInside(i);
+            }
+            for (int i = 0; i < region.Length; i++)
+            {
+                int id = region[i];
+                paper[i] = paper[i] || (solid[id] && ratio[id] / count[id] >= MinShadow && shift[id] / count[id] <= MaxColorShift);
+            }
+            return paper;
+
+            bool IsInside(int i)
+            {
+                const int radius = 2;
+                int x = i % w, y = i / w;
+                if (x < radius || y < radius || x >= w - radius || y >= h - radius)
+                    return false;
+                for (int dy = -radius; dy <= radius; dy++)
+                    for (int dx = -radius; dx <= radius; dx++)
+                        if (region[i + dy * w + dx] != region[i])
+                            return false;
+                return true;
+            }
+        }
+
+        /// <summary>Kağıt olmayan hücreleri çevredeki kağıdın rengiyle doldurur (kademeli küçültüp büyüterek, yumuşak geçişli).</summary>
+        private static void FillFromPaper(float[][] map, bool[] paper, int w, int h)
+        {
+            if (Array.TrueForAll(paper, p => p))
+                return;
+            Parallel.For(0, map.Length, c =>
+            {
+                float[] filled = Fill(map[c], Array.ConvertAll(paper, p => p ? 1f : 0f), w, h);
+                for (int i = 0; i < paper.Length; i++)
+                    if (!paper[i])
+                        map[c][i] = filled[i];
+            });
+
+            static float[] Fill(float[] values, float[] weight, int w, int h)
+            {
+                if (w == 1 && h == 1)
+                    return values;
+                int hw = (w + 1) / 2, hh = (h + 1) / 2;
+                var sum = new float[hw * hh];
+                var total = new float[hw * hh];
+                for (int i = 0; i < values.Length; i++)
+                {
+                    int o = i / w / 2 * hw + i % w / 2;
+                    sum[o] += values[i] * weight[i];
+                    total[o] += weight[i];
+                }
+                for (int o = 0; o < sum.Length; o++)
+                {
+                    if (total[o] > 0)
+                        sum[o] /= total[o];
+                    total[o] = Math.Min(1, total[o]);
+                }
+                float[] half = Fill(sum, total, hw, hh);
+
+                var result = new float[values.Length];
+                for (int y = 0; y < h; y++)
+                {
+                    Bilinear(y, 2, hh, out int y0, out int y1, out float fy);
+                    for (int x = 0; x < w; x++)
+                    {
+                        Bilinear(x, 2, hw, out int x0, out int x1, out float fx);
+                        float top = half[y0 * hw + x0] + (half[y0 * hw + x1] - half[y0 * hw + x0]) * fx;
+                        float bottom = half[y1 * hw + x0] + (half[y1 * hw + x1] - half[y1 * hw + x0]) * fx;
+                        int i = y * w + x;
+                        result[i] = values[i] * weight[i] + (top + (bottom - top) * fy) * (1 - weight[i]);
+                    }
+                }
+                return result;
+            }
+        }
+
+        /// <summary>
+        /// Alanları, kağıttan koyu olan bitişik hücrelere yayar (ör. üzerinde beyaz başlık olan bant). Tablo çizgisi gibi ince
+        /// şeritlerden geçmez; yoksa alana değen tablonun yazısı da alan sayılırdı.
+        /// </summary>
+        private static void ExtendContent(bool[] content, float[][] cells, float[][] paperColor, int w, int h)
+        {
+            if (!content.Contains(true))
+                return;
+            const float MaxRatio = 0.85f;
+            const int MinDarkNeighbours = 7;        // 3x3 komşulukta
+
+            float Lum(float[][] m, int i) => 0.114f * m[0][i] + 0.587f * m[1][i] + 0.299f * m[2][i];
+            var dark = new bool[w * h];
+            for (int i = 0; i < dark.Length; i++)
+                dark[i] = Lum(cells, i) < MaxRatio * Lum(paperColor, i);
+
+            bool IsWide(int x, int y)
+            {
+                int count = 0;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                        if (dark[Math.Clamp(y + dy, 0, h - 1) * w + Math.Clamp(x + dx, 0, w - 1)])
+                            count++;
+                return count >= MinDarkNeighbours;
+            }
+
+            var added = new bool[w * h];
+            var queue = new Queue<int>();
+            for (int i = 0; i < content.Length; i++)
+                if (content[i])
+                    queue.Enqueue(i);
+            while (queue.TryDequeue(out int i))
+            {
+                int x = i % w, y = i / w;
+                Visit(x - 1, y);
+                Visit(x + 1, y);
+                Visit(x, y - 1);
+                Visit(x, y + 1);
+            }
+
+            // Yayılma alanın kenarından ve harflerin dibinden bir hücre içeride durur
+            bool[] grown = Grow(added, w, h, 1);
+            for (int i = 0; i < content.Length; i++)
+                content[i] |= grown[i];
+
+            FillSmallHoles(content, w, h);
+
+            void Visit(int x, int y)
+            {
+                if (x < 0 || y < 0 || x >= w || y >= h)
+                    return;
+                int i = y * w + x;
+                if (content[i] || added[i] || !dark[i] || !IsWide(x, y))
+                    return;
+                added[i] = true;
+                queue.Enqueue(i);
+            }
+        }
+
+        /// <summary>
+        /// Alanın içinde kapalı kalan küçük delikleri (açık renk harfler ve harflerin içi) alana katar.
+        /// Büyükler kalır: koyu masanın ortasındaki sayfa da bir "deliktir".
+        /// </summary>
+        private static void FillSmallHoles(bool[] content, int w, int h)
+        {
+            const int MaxSize = 40;     // hücre; uzun kenar yaklaşık 400 hücredir
+            var seen = (bool[])content.Clone();
+            var hole = new List<int>();
+            for (int start = 0; start < seen.Length; start++)
+            {
+                if (seen[start])
+                    continue;
+                hole.Clear();
+                hole.Add(start);
+                seen[start] = true;
+                int left = w, right = -1, top = h, bottom = -1;
+                for (int k = 0; k < hole.Count; k++)
+                {
+                    int x = hole[k] % w, y = hole[k] / w;
+                    (left, right, top, bottom) = (Math.Min(left, x), Math.Max(right, x), Math.Min(top, y), Math.Max(bottom, y));
+                    if (x > 0) Visit(hole[k] - 1);
+                    if (x < w - 1) Visit(hole[k] + 1);
+                    if (y > 0) Visit(hole[k] - w);
+                    if (y < h - 1) Visit(hole[k] + w);
+                }
+                bool open = left == 0 || top == 0 || right == w - 1 || bottom == h - 1;
+                if (!open && right - left < MaxSize && bottom - top < MaxSize)
+                    hole.ForEach(i => content[i] = true);
+            }
+
+            void Visit(int i)
+            {
+                if (seen[i])
+                    return;
+                seen[i] = true;
+                hole.Add(i);
+            }
+        }
+
+        /// <summary>İşaretli alanları her yönde verilen kadar genişletir.</summary>
+        private static bool[] Grow(bool[] mask, int w, int h, int radius)
+        {
+            var grown = new bool[mask.Length];
+            for (int i = 0; i < mask.Length; i++)
+            {
+                if (!mask[i])
+                    continue;
+                int x = i % w, y = i / w;
+                int x0 = Math.Max(0, x - radius), x1 = Math.Min(w - 1, x + radius);
+                for (int yy = Math.Max(0, y - radius); yy <= Math.Min(h - 1, y + radius); yy++)
+                    Array.Fill(grown, true, yy * w + x0, x1 - x0 + 1);
+            }
+            return grown;
         }
 
         private static void Bilinear(int i, int scale, int size, out int i0, out int i1, out float frac)

@@ -25,7 +25,7 @@ A light image viewer and editor for Windows with a frameless look. Open a stack 
 ## Features
 
 - **Perspective correction**: straightens a page photographed at an angle, as if it had been scanned.
-- **Document enhancement**: evens out shadows, removes the yellow tint, whitens the paper and darkens the text while keeping coloured ink.
+- **Document enhancement**: evens out shadows, removes the yellow tint, whitens the paper and darkens the text while keeping coloured ink, header bands and pictures.
 - **Crop** with fixed ratios (1:1, 4:3, 3:2, 16:9, A4), **resize** in pixels or percent, **rotate** and **flip**.
 - **Mark up**: pen, highlighter and eraser, 6 colours, 3 widths. Hold Shift for straight lines.
 - **Screenshots**: free-form, rectangle, window or full screen, from anywhere with Ctrl+PrtSc. Copied to the clipboard and opened in the editor.
