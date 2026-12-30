@@ -1,4 +1,6 @@
-# Nebula Simple Photo Editor
+# Nebula SnapDesk
+
+**Photo editor, clipboard and screenshots for office work**
 
 **English** · [Türkçe](README.tr.md)
 
@@ -67,8 +69,8 @@ Press **F1** in the app to see them.
 Windows and the .NET 10 SDK or later are required.
 
 ```
-dotnet run --project NebulaSimplePhotoEditor
+dotnet run --project NebulaSnapDesk
 dotnet test
 ```
 
-Settings are stored in `%AppData%\NebulaSimplePhotoEditor\settings.json`. To add a language, translate `Localization/Strings.resx` as `Strings.<code>.resx`, then add the code to `Loc.Languages` and a button to the settings in `MainWindow.xaml`.
+Settings are stored in `%AppData%\NebulaSnapDesk\settings.json`. Settings of the old Nebula Simple Photo Editor are copied on the first start. The look shared by the Nebula apps is described in [docs/DESIGN.md](docs/DESIGN.md) (Turkish). To add a language, translate `Localization/Strings.resx` as `Strings.<code>.resx`, then add the code to `Loc.Languages` and a button to the settings in `MainWindow.xaml`.

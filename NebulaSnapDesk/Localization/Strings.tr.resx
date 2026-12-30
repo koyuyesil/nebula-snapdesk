@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Action_Apply" xml:space="preserve"><value>Uygula (Enter)</value></data>
+  <data name="Action_Cancel" xml:space="preserve"><value>İptal (Esc)</value></data>
+  <data name="Busy_Enhance" xml:space="preserve"><value>Belge rengi geliştiriliyor…</value></data>
+  <data name="Busy_Perspective" xml:space="preserve"><value>Perspektif düzeltiliyor…</value></data>
+  <data name="Busy_Resize" xml:space="preserve"><value>Yeniden boyutlandırılıyor…</value></data>
+  <data name="Color_Black" xml:space="preserve"><value>Siyah</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>Mavi</value></data>
+  <data name="Color_Cyan" xml:space="preserve"><value>Camgöbeği</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>Yeşil</value></data>
+  <data name="Color_Magenta" xml:space="preserve"><value>Macenta</value></data>
+  <data name="Color_NeonGreen" xml:space="preserve"><value>Neon yeşil</value></data>
+  <data name="Color_Orange" xml:space="preserve"><value>Turuncu</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>Kırmızı</value></data>
+  <data name="Color_White" xml:space="preserve"><value>Beyaz</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>Sarı</value></data>
+  <data name="Corner_BottomLeft" xml:space="preserve"><value>Sol alt</value></data>
+  <data name="Corner_BottomRight" xml:space="preserve"><value>Sağ alt</value></data>
+  <data name="Corner_TopLeft" xml:space="preserve"><value>Sol üst</value></data>
+  <data name="Corner_TopRight" xml:space="preserve"><value>Sağ üst</value></data>
+  <data name="Crop_Free" xml:space="preserve"><value>Serbest</value></data>
+  <data name="Crop_Orientation" xml:space="preserve"><value>Oranı döndür (dikey / yatay)</value></data>
+  <data name="Crop_Original" xml:space="preserve"><value>Orijinal</value></data>
+  <data name="Dialog_Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="Dialog_DontSave" xml:space="preserve"><value>Kaydetme</value></data>
+  <data name="Dialog_OK" xml:space="preserve"><value>Tamam</value></data>
+  <data name="Dialog_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Empty_Hint" xml:space="preserve"><value>tıklayın  ·  sürükleyip bırakın  ·  Ctrl+O  ·  Ctrl+V</value></data>
+  <data name="Empty_OrSnip" xml:space="preserve"><value>ya da ekran alıntısı alın</value></data>
+  <data name="Empty_SnipHint" xml:space="preserve"><value>her yerden: Ctrl+PrtSc  ·  sistem tepsisi simgesine tıklayın</value></data>
+  <data name="Empty_Tip" xml:space="preserve"><value>Resim seçmek için tıklayın ya da dosyayı buraya sürükleyin</value></data>
+  <data name="Empty_Title" xml:space="preserve"><value>SELECT IMAGE</value></data>
+  <data name="File_All" xml:space="preserve"><value>Tüm dosyalar</value></data>
+  <data name="File_DefaultName" xml:space="preserve"><value>resim</value></data>
+  <data name="File_EditedSuffix" xml:space="preserve"><value>_duzenlenmis</value></data>
+  <data name="File_Images" xml:space="preserve"><value>Resim dosyaları</value></data>
+  <data name="File_Pasted" xml:space="preserve"><value>Yapıştırılan {0}</value></data>
+  <data name="File_Screenshot" xml:space="preserve"><value>Ekran alıntısı {0}</value></data>
+  <data name="Format_Percent" xml:space="preserve"><value>%{0}</value></data>
+  <data name="Help_ApplyCancel" xml:space="preserve"><value>Uygula / iptal</value></data>
+  <data name="Help_CloseHint" xml:space="preserve"><value>Kapatmak için tıklayın ya da Esc / F1</value></data>
+  <data name="Help_CopyPaste" xml:space="preserve"><value>Kopyala / yapıştır</value></data>
+  <data name="Help_Edit" xml:space="preserve"><value>Düzenleme</value></data>
+  <data name="Help_EditTools" xml:space="preserve"><value>Kırp · perspektif · boyut · renk</value></data>
+  <data name="Help_File" xml:space="preserve"><value>Dosya</value></data>
+  <data name="Help_FitActual" xml:space="preserve"><value>Sığdır / %100</value></data>
+  <data name="Help_Folder" xml:space="preserve"><value>Önceki / sonraki resim ya da sekme</value></data>
+  <data name="Help_FullScreen" xml:space="preserve"><value>Tam ekran</value></data>
+  <data name="Help_FullScreenKeys" xml:space="preserve"><value>F11 · çerçeveye çift tık</value></data>
+  <data name="Help_MarkTools" xml:space="preserve"><value>Kalem · vurgulayıcı · silgi</value></data>
+  <data name="Help_MarkWidths" xml:space="preserve"><value>İnce · orta · kalın</value></data>
+  <data name="Help_Markup" xml:space="preserve"><value>İşaretleme (M)</value></data>
+  <data name="Help_NewSnip" xml:space="preserve"><value>Yeni alıntı (son mod)</value></data>
+  <data name="Help_Open" xml:space="preserve"><value>Resim aç</value></data>
+  <data name="Help_OpenKeys" xml:space="preserve"><value>Ctrl+O · resme çift tık</value></data>
+  <data name="Help_Pan" xml:space="preserve"><value>Kaydır</value></data>
+  <data name="Help_PanKeys" xml:space="preserve"><value>Sürükle · orta tuş</value></data>
+  <data name="Help_RotateFlip" xml:space="preserve"><value>Sola / sağa döndür · çevir</value></data>
+  <data name="Help_SaveAs" xml:space="preserve"><value>Farklı kaydet</value></data>
+  <data name="Help_ShiftDrag" xml:space="preserve"><value>Yatay / dikey düz çizgi</value></data>
+  <data name="Help_ShiftDragKeys" xml:space="preserve"><value>Shift + sürükle</value></data>
+  <data name="Help_Snip" xml:space="preserve"><value>Ekran alıntısı</value></data>
+  <data name="Help_SnipAnywhere" xml:space="preserve"><value>Her yerden alıntı</value></data>
+  <data name="Help_SnipModes" xml:space="preserve"><value>Serbest · dikdörtgen · pencere · tam ekran</value></data>
+  <data name="Help_Title" xml:space="preserve"><value>Klavye kısayolları</value></data>
+  <data name="Help_TrayAction" xml:space="preserve"><value>Tıkla: alıntı · sağ tık: menü</value></data>
+  <data name="Help_TrayKeys" xml:space="preserve"><value>Tepsi simgesi</value></data>
+  <data name="Help_UndoRedo" xml:space="preserve"><value>Geri al / yinele</value></data>
+  <data name="Help_UndoStroke" xml:space="preserve"><value>Son çizgiyi geri al</value></data>
+  <data name="Help_View" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Help_Zoom" xml:space="preserve"><value>Yakınlaştır / uzaklaştır</value></data>
+  <data name="Help_ZoomKeys" xml:space="preserve"><value>Tekerlek · + / −</value></data>
+  <data name="Info_NoImage" xml:space="preserve"><value>Resim yok</value></data>
+  <data name="Markup_Eraser" xml:space="preserve"><value>Silgi (S): dokunduğu çizgiyi siler</value></data>
+  <data name="Markup_Highlighter" xml:space="preserve"><value>Vurgulayıcı (V)</value></data>
+  <data name="Markup_Medium" xml:space="preserve"><value>Orta (2)</value></data>
+  <data name="Markup_Pen" xml:space="preserve"><value>Kalem (K)</value></data>
+  <data name="Markup_Thick" xml:space="preserve"><value>Kalın (3)</value></data>
+  <data name="Markup_Thin" xml:space="preserve"><value>İnce (1)</value></data>
+  <data name="Markup_UndoStroke" xml:space="preserve"><value>Son çizgiyi geri al (Ctrl+Z)</value></data>
+  <data name="Msg_DetectFailed" xml:space="preserve"><value>Belge kenarları otomatik bulunamadı. Köşeleri elle yerleştirin.</value></data>
+  <data name="Msg_Error" xml:space="preserve"><value>Hata</value></data>
+  <data name="Msg_InvalidQuad" xml:space="preserve"><value>Köşeler geçerli bir dörtgen oluşturmuyor. Köşeleri belgenin dört köşesine yerleştirin.</value></data>
+  <data name="Msg_InvalidSize" xml:space="preserve"><value>Geçerli bir boyut girin (1 - 30000 px).</value></data>
+  <data name="Msg_LoadFailed" xml:space="preserve"><value>Açılamadı:
+{0}</value></data>
+  <data name="Msg_OperationFailed" xml:space="preserve"><value>İşlem başarısız:
+{0}</value></data>
+  <data name="Msg_PasteFailed" xml:space="preserve"><value>Yapıştırılamadı:
+{0}</value></data>
+  <data name="Msg_SaveFailed" xml:space="preserve"><value>Kaydedilemedi:
+{0}</value></data>
+  <data name="Msg_SnipFailed" xml:space="preserve"><value>Ekran alıntısı alınamadı:
+{0}</value></data>
+  <data name="Msg_Unsaved" xml:space="preserve"><value>“{0}” kaydedilmedi. Kaydetmek ister misiniz?</value></data>
+  <data name="Perspective_Apply" xml:space="preserve"><value>Düzelt (Enter)</value></data>
+  <data name="Perspective_Detect" xml:space="preserve"><value>Otomatik bul</value></data>
+  <data name="Perspective_DetectTip" xml:space="preserve"><value>Belgenin kenarlarını otomatik algıla</value></data>
+  <data name="Perspective_Hint" xml:space="preserve"><value>Belgenin 4 köşesini sürükleyin</value></data>
+  <data name="Perspective_Reset" xml:space="preserve"><value>Sıfırla</value></data>
+  <data name="Perspective_ResetTip" xml:space="preserve"><value>Köşeleri resmin köşelerine al</value></data>
+  <data name="Resize_Height" xml:space="preserve"><value>Yükseklik</value></data>
+  <data name="Resize_HeightShort" xml:space="preserve"><value>Y</value></data>
+  <data name="Resize_LockRatio" xml:space="preserve"><value>En-boy oranını koru</value></data>
+  <data name="Resize_Width" xml:space="preserve"><value>Genişlik</value></data>
+  <data name="Resize_WidthShort" xml:space="preserve"><value>G</value></data>
+  <data name="Settings_AutoStart" xml:space="preserve"><value>Windows açılışında başlat</value></data>
+  <data name="Settings_AutoStartTip" xml:space="preserve"><value>Oturum açılınca Nebula pencere açmadan tepside başlar; Ctrl+PrtSc hemen kullanılabilir</value></data>
+  <data name="Settings_CloseToTray" xml:space="preserve"><value>Kapatınca tepside çalışsın</value></data>
+  <data name="Settings_CloseToTrayTip" xml:space="preserve"><value>Pencereyi kapatınca Nebula sistem tepsisinde kalır; tepsi simgesine tıklayarak ekran alıntısı alabilirsiniz</value></data>
+  <data name="Settings_Frame" xml:space="preserve"><value>Çerçeve</value></data>
+  <data name="Settings_FrameBlack" xml:space="preserve"><value>Siyah</value></data>
+  <data name="Settings_FrameBlackTip" xml:space="preserve"><value>Resmin etrafı tamamen siyah</value></data>
+  <data name="Settings_FrameGlass" xml:space="preserve"><value>Buzlu cam</value></data>
+  <data name="Settings_FrameGlassTip" xml:space="preserve"><value>Arkası bulanık, temaya (Sistem'de Windows vurgu rengine) göre renklenir. Tam ekranda opak.</value></data>
+  <data name="Settings_FrameSolid" xml:space="preserve"><value>Opak</value></data>
+  <data name="Settings_FrameSolidTip" xml:space="preserve"><value>Temanın düz rengi</value></data>
+  <data name="Settings_FrameTransparent" xml:space="preserve"><value>Şeffaf</value></data>
+  <data name="Settings_FrameTransparentTip" xml:space="preserve"><value>Arkadaki masaüstü çerçeveden görünür</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Dil</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Settings_ThemeDark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="Settings_ThemeLight" xml:space="preserve"><value>Açık</value></data>
+  <data name="Settings_ThemeSystem" xml:space="preserve"><value>Sistem</value></data>
+  <data name="Settings_ThemeSystemTip" xml:space="preserve"><value>Windows'un açık / koyu ayarını izler</value></data>
+  <data name="Settings_Transparency" xml:space="preserve"><value>Saydamlık</value></data>
+  <data name="Settings_Tray" xml:space="preserve"><value>Sistem tepsisi</value></data>
+  <data name="Snip_FreeForm" xml:space="preserve"><value>Serbest biçim alıntı</value></data>
+  <data name="Snip_FreeFormMode" xml:space="preserve"><value>Serbest biçim</value></data>
+  <data name="Snip_FreeFormShort" xml:space="preserve"><value>Serbest</value></data>
+  <data name="Snip_FullScreen" xml:space="preserve"><value>Tam ekran alıntısı</value></data>
+  <data name="Snip_FullScreenShort" xml:space="preserve"><value>Tam ekran</value></data>
+  <data name="Snip_HintCancel" xml:space="preserve"><value>Esc: iptal</value></data>
+  <data name="Snip_HintFreeForm" xml:space="preserve"><value>Alıntılamak istediğiniz alanın çevresini çizin</value></data>
+  <data name="Snip_HintRectangle" xml:space="preserve"><value>Alıntılamak istediğiniz alanı sürükleyerek seçin</value></data>
+  <data name="Snip_HintWindow" xml:space="preserve"><value>Alıntılamak istediğiniz pencereye tıklayın</value></data>
+  <data name="Snip_Rectangle" xml:space="preserve"><value>Dikdörtgen alıntı</value></data>
+  <data name="Snip_RectangleShort" xml:space="preserve"><value>Dikdörtgen</value></data>
+  <data name="Snip_RectangleTip" xml:space="preserve"><value>Dikdörtgen alıntı (Ctrl+N)</value></data>
+  <data name="Snip_Window" xml:space="preserve"><value>Pencere alıntısı</value></data>
+  <data name="Snip_WindowShort" xml:space="preserve"><value>Pencere</value></data>
+  <data name="Title_Perspective" xml:space="preserve"><value>Perspektif düzelt</value></data>
+  <data name="Title_Resize" xml:space="preserve"><value>Yeniden boyutlandır</value></data>
+  <data name="Toast_AutoStartFailed" xml:space="preserve"><value>Başlangıç ayarı kaydedilemedi: {0}</value></data>
+  <data name="Toast_ClipboardEmpty" xml:space="preserve"><value>Panoda resim yok</value></data>
+  <data name="Toast_Copied" xml:space="preserve"><value>Resim panoya kopyalandı</value></data>
+  <data name="Toast_Crop" xml:space="preserve"><value>Kenarları ve köşeleri sürükleyin · Enter: kırp · Esc: iptal</value></data>
+  <data name="Toast_Eraser" xml:space="preserve"><value>Silgi (S) · dokunduğunuz çizgiyi siler · Ctrl+Z: geri al</value></data>
+  <data name="Toast_Highlighter" xml:space="preserve"><value>Vurgulayıcı (V) · Shift: düz çizgi · 1/2/3 kalınlık · Ctrl+Z: son çizgiyi geri al</value></data>
+  <data name="Toast_Markup" xml:space="preserve"><value>K kalem · V vurgulayıcı · S silgi · 1/2/3 kalınlık · Shift: düz çizgi · Enter: uygula</value></data>
+  <data name="Toast_MarkupApplied" xml:space="preserve"><value>İşaretler resme eklendi · Ctrl+Z ile geri alabilirsiniz</value></data>
+  <data name="Toast_Pasted" xml:space="preserve"><value>Panodan yapıştırıldı</value></data>
+  <data name="Toast_Pen" xml:space="preserve"><value>Kalem (K) · Shift: düz çizgi · 1/2/3 kalınlık · Ctrl+Z: son çizgiyi geri al</value></data>
+  <data name="Toast_Perspective" xml:space="preserve"><value>Köşeleri belgenin köşelerine sürükleyin · Enter: düzelt · Esc: iptal</value></data>
+  <data name="Toast_Resize" xml:space="preserve"><value>Genişlik veya yükseklik yazın · Enter: uygula · Esc: iptal</value></data>
+  <data name="Toast_SnipCopied" xml:space="preserve"><value>Ekran alıntısı panoya kopyalandı · M: işaretle · Ctrl+S: kaydet</value></data>
+  <data name="Tool_Close" xml:space="preserve"><value>Kapat (sistem tepsisinde çalışmaya devam eder)</value></data>
+  <data name="Tool_Crop" xml:space="preserve"><value>Kırp / en-boy oranı (C)</value></data>
+  <data name="Tool_Enhance" xml:space="preserve"><value>Rengi geliştir (E): taranmış kağıdı beyazlatır, gölgeleri giderir, yazıyı netleştirir</value></data>
+  <data name="Tool_Fit" xml:space="preserve"><value>Ekrana sığdır (F · Ctrl+0)</value></data>
+  <data name="Tool_Flip" xml:space="preserve"><value>Yatay çevir (H) · Ctrl: tüm sekmeler</value></data>
+  <data name="Tool_Help" xml:space="preserve"><value>Klavye kısayolları (F1)</value></data>
+  <data name="Tool_Markup" xml:space="preserve"><value>İşaretle (M): kalem, vurgulayıcı, silgi · Shift basılıyken düz çizgi</value></data>
+  <data name="Tool_Maximize" xml:space="preserve"><value>Ekranı kapla (F11 · çerçeveye çift tıklayın)</value></data>
+  <data name="Tool_Minimize" xml:space="preserve"><value>Simge durumuna küçült</value></data>
+  <data name="Tool_Open" xml:space="preserve"><value>Aç (Ctrl+O)</value></data>
+  <data name="Tool_Perspective" xml:space="preserve"><value>Perspektif düzelt (P): belgenin 4 köşesini seçin, fotoğraf düz taranmış gibi düzeltilsin</value></data>
+  <data name="Tool_Redo" xml:space="preserve"><value>Yinele (Ctrl+Y)</value></data>
+  <data name="Tool_Resize" xml:space="preserve"><value>Yeniden boyutlandır (B)</value></data>
+  <data name="Tool_Restore" xml:space="preserve"><value>Önceki boyut (F11 · çerçeveye çift tıklayın)</value></data>
+  <data name="Tool_RotateLeft" xml:space="preserve"><value>Sola döndür (L) · Ctrl: tüm sekmeler</value></data>
+  <data name="Tool_RotateRight" xml:space="preserve"><value>Sağa döndür (R) · Ctrl: tüm sekmeler</value></data>
+  <data name="Tool_SaveAs" xml:space="preserve"><value>Farklı kaydet (Ctrl+S)</value></data>
+  <data name="Tool_Settings" xml:space="preserve"><value>Görünüm, tema ve sistem tepsisi</value></data>
+  <data name="Tool_Snip" xml:space="preserve"><value>Yeni ekran alıntısı (Ctrl+N · her yerden Ctrl+PrtSc)</value></data>
+  <data name="Tool_Undo" xml:space="preserve"><value>Geri al (Ctrl+Z)</value></data>
+  <data name="Tray_BalloonText" xml:space="preserve"><value>Simgeye tıklayarak ya da Ctrl+PrtSc ile ekran alıntısı alabilirsiniz. Çıkmak için sağ tık › Çıkış.</value></data>
+  <data name="Tray_BalloonTitle" xml:space="preserve"><value>Nebula SnapDesk tepside çalışıyor</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Çıkış (Q)</value></data>
+  <data name="Tray_HotkeyTip" xml:space="preserve"><value>Her yerden son kullanılan modla (•) alıntı</value></data>
+  <data name="Tray_IconTip" xml:space="preserve"><value>Tıkla: ekran alıntısı (Ctrl+PrtSc)</value></data>
+  <data name="Tray_Open" xml:space="preserve"><value>Resim aç…</value></data>
+  <data name="Tray_Settings" xml:space="preserve"><value>Ayarlar (A)</value></data>
+  <data name="Tray_Show" xml:space="preserve"><value>Pencereyi göster</value></data>
+  <data name="Tab_List" xml:space="preserve"><value>Tüm sekmeler</value></data>
+  <data name="Tab_Close" xml:space="preserve"><value>Sekmeyi kapat (Ctrl+W)</value></data>
+  <data name="Busy_Open" xml:space="preserve"><value>Açılıyor {0} / {1}…</value></data>
+  <data name="Help_Tabs" xml:space="preserve"><value>Sonraki sekme / sekmeyi kapat</value></data>
+  <data name="Msg_UnsavedMany" xml:space="preserve"><value>{0} resimde kaydedilmemiş değişiklikler var.</value></data>
+  <data name="Dialog_Review" xml:space="preserve"><value>Tek tek sor</value></data>
+  <data name="Dialog_DiscardAll" xml:space="preserve"><value>Hiçbirini kaydetme</value></data>
+  <data name="Tab_NeedsReview" xml:space="preserve"><value>Köşeleri kontrol edin: sürükleyip Enter'a basın</value></data>
+  <data name="Batch_ScopeAll" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Batch_ScopeAllTip" xml:space="preserve"><value>Ayarlar açık olan tüm resimlere uygulanır</value></data>
+  <data name="Batch_ScopeThis" xml:space="preserve"><value>Bu sekme</value></data>
+  <data name="Batch_ScopeThisTip" xml:space="preserve"><value>Ayarlar yalnızca görünen resme uygulanır</value></data>
+  <data name="Batch_Ratio" xml:space="preserve"><value>En-boy oranı</value></data>
+  <data name="Batch_RatioTip" xml:space="preserve"><value>Sonucun en-boy oranı, yönü ve boyutu</value></data>
+  <data name="Batch_Orientation" xml:space="preserve"><value>Yön</value></data>
+  <data name="Batch_Auto" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="Batch_Portrait" xml:space="preserve"><value>Dikey</value></data>
+  <data name="Batch_Landscape" xml:space="preserve"><value>Yatay</value></data>
+  <data name="Batch_Perspective" xml:space="preserve"><value>Perspektif</value></data>
+  <data name="Batch_PerspectiveTip" xml:space="preserve"><value>Belgenin köşelerini bulur, sayfayı seçilen orana göre düzleştirir</value></data>
+  <data name="Batch_Whiten" xml:space="preserve"><value>Beyazlat</value></data>
+  <data name="Batch_WhitenTip" xml:space="preserve"><value>Kağıdı beyazlatır, gölgeleri giderir, yazıyı netleştirir</value></data>
+  <data name="Batch_Preview" xml:space="preserve"><value>Önizle</value></data>
+  <data name="Batch_PreviewTip" xml:space="preserve"><value>Köşeler yerine sonucu göster</value></data>
+  <data name="Busy_Detect" xml:space="preserve"><value>Köşeler bulunuyor {0} / {1}…</value></data>
+  <data name="Busy_Preview" xml:space="preserve"><value>Önizleme hazırlanıyor…</value></data>
+  <data name="Busy_Render" xml:space="preserve"><value>Ayarlar uygulanıyor…</value></data>
+  <data name="Toast_CornersToCheck" xml:space="preserve"><value>Kontrol edilecek sekme: {0} (⚠) · köşeleri sürükleyin · Enter: onayla ve sonrakine geç</value></data>
+  <data name="Toast_CornersChecked" xml:space="preserve"><value>Tüm köşeler kontrol edildi</value></data>
+  <data name="Toast_CornersOnStage" xml:space="preserve"><value>Bu resimde perspektif zaten açık: köşeleri sürükleyin</value></data>
+  <data name="Help_ConfirmKeys" xml:space="preserve"><value>Enter (sekmelerde)</value></data>
+  <data name="Help_Confirm" xml:space="preserve"><value>Köşeleri onayla, sonraki ⚠ sekme</value></data>
+  <data name="SaveAll_Title" xml:space="preserve"><value>Tümünü kaydet</value></data>
+  <data name="SaveAll_Button" xml:space="preserve"><value>Tümünü kaydet ({0})</value></data>
+  <data name="SaveAll_Tip" xml:space="preserve"><value>Ayarları uygula ve değişen sekmeleri kaydet (Ctrl+Shift+S)</value></data>
+  <data name="SaveAll_Heading" xml:space="preserve"><value>{0} resmi kaydet</value></data>
+  <data name="SaveAll_Location" xml:space="preserve"><value>Konum</value></data>
+  <data name="SaveAll_SameFolder" xml:space="preserve"><value>Aynı klasör</value></data>
+  <data name="SaveAll_ChooseFolder" xml:space="preserve"><value>Klasör seç…</value></data>
+  <data name="SaveAll_Suffix" xml:space="preserve"><value>Dosya adına eklenecek</value></data>
+  <data name="SaveAll_Format" xml:space="preserve"><value>Biçim</value></data>
+  <data name="SaveAll_SameFormat" xml:space="preserve"><value>Aynısı</value></data>
+  <data name="SaveAll_SameFormatTip" xml:space="preserve"><value>Özgün biçim korunur; WebP ve ICO, PNG olur</value></data>
+  <data name="SaveAll_Overwrite" xml:space="preserve"><value>Özgün dosyaların üzerine yaz</value></data>
+  <data name="SaveAll_Example" xml:space="preserve"><value>Örnek: {0}</value></data>
+  <data name="SaveAll_OverwriteNote" xml:space="preserve"><value>Özgün dosyalar değiştirilir. Tarih ve konum gibi fotoğraf bilgileri (EXIF) korunmaz.</value></data>
+  <data name="SaveAll_OverwriteKept" xml:space="preserve"><value>Yeni dosya olarak kaydedilecek (yeni, çok sayfalı, WebP ya da ICO): {0}</value></data>
+  <data name="Msg_CornersUnchecked" xml:space="preserve"><value>Köşeleri kontrol edilmemiş sekme (⚠): {0}. Bunlar yanlış kırpılabilir.</value></data>
+  <data name="Msg_ConfirmOverwrite" xml:space="preserve"><value>Üzerine yazılacak özgün dosya: {0}. Sekmeleri kapattıktan sonra geri alınamaz.</value></data>
+  <data name="Msg_SaveAllFailed" xml:space="preserve"><value>{1} resimden {0} tanesi kaydedildi. Kaydedilemeyenler:
+{2}</value></data>
+  <data name="Dialog_Check" xml:space="preserve"><value>Kontrol et</value></data>
+  <data name="Dialog_SaveAnyway" xml:space="preserve"><value>Yine de kaydet</value></data>
+  <data name="Dialog_Overwrite" xml:space="preserve"><value>Üzerine yaz</value></data>
+  <data name="Busy_SaveAll" xml:space="preserve"><value>Kaydediliyor {0} / {1}…</value></data>
+  <data name="Busy_Cancelling" xml:space="preserve"><value>İptal ediliyor…</value></data>
+  <data name="Toast_SaveAllDone" xml:space="preserve"><value>{0} resim kaydedildi</value></data>
+  <data name="Toast_SaveAllCancelled" xml:space="preserve"><value>İptal edildi: {1} resimden {0} tanesi kaydedildi</value></data>
+  <data name="Batch_Scale" xml:space="preserve"><value>Boyut</value></data>
+  <data name="Toast_AllTabs" xml:space="preserve"><value>Tüm sekmelere uygulandı: {0}</value></data>
+  <data name="Help_RotateAll" xml:space="preserve"><value>Aynısı tüm sekmelerde</value></data>
+  <data name="About_Title" xml:space="preserve"><value>Hakkında</value></data>
+  <data name="About_Description" xml:space="preserve"><value>Ofis için fotoğraf düzenleyici, pano ve ekran alıntısı. Belge fotoğraflarını topluca düzleştirir ve beyazlatır.</value></data>
+  <data name="About_Source" xml:space="preserve"><value>Kaynak kodu</value></data>
+  <data name="About_Report" xml:space="preserve"><value>Sorun bildir</value></data>
+  <data name="About_Website" xml:space="preserve"><value>Web sitesi</value></data>
+  <data name="About_Licenses" xml:space="preserve"><value>Kullanılan açık kaynak yazılımlar ve lisansları</value></data>
+  <data name="About_DotNet" xml:space="preserve"><value>Çalışma ortamı ve arayüz</value></data>
+  <data name="Tray_Status" xml:space="preserve"><value>Hazır</value></data>
+  <data name="Dialog_Close" xml:space="preserve"><value>Kapat</value></data>
+</root>

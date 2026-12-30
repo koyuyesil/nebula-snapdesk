@@ -1,4 +1,6 @@
-# Nebula Simple Photo Editor
+# Nebula SnapDesk
+
+**Ofis işleri için fotoğraf düzenleyici, pano ve ekran alıntısı**
 
 [English](README.md) · **Türkçe**
 
@@ -67,8 +69,8 @@ Uygulamada **F1** ile de görebilirsiniz.
 Windows ve .NET 10 SDK ya da üstü gerekir.
 
 ```
-dotnet run --project NebulaSimplePhotoEditor
+dotnet run --project NebulaSnapDesk
 dotnet test
 ```
 
-Ayarlar `%AppData%\NebulaSimplePhotoEditor\settings.json` dosyasında saklanır. Yeni dil eklemek için `Localization/Strings.resx` dosyasını `Strings.<kod>.resx` adıyla çevirin; kodu `Loc.Languages` listesine, düğmesini `MainWindow.xaml` içindeki ayarlara ekleyin.
+Ayarlar `%AppData%\NebulaSnapDesk\settings.json` dosyasında saklanır. Eski Nebula Simple Photo Editor ayarları ilk açılışta kopyalanır. Nebula uygulamalarının ortak görünümü [docs/DESIGN.md](docs/DESIGN.md) dosyasındadır. Yeni dil eklemek için `Localization/Strings.resx` dosyasını `Strings.<kod>.resx` adıyla çevirin; kodu `Loc.Languages` listesine, düğmesini `MainWindow.xaml` içindeki ayarlara ekleyin.

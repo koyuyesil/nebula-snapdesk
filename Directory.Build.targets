@@ -1,0 +1,75 @@
+<!--
+  BuildInfo: pencere başlığını "Program adı - Firma - site - derleme bilgisi" düzeninde üretir.
+  Çözüm klasörüne olduğu gibi kopyalanır; MSBuild bu adı kendiliğinden bulur, .csproj değişmez.
+  Program adı projeden gelir. Ayrıntılar: BUILDINFO.md
+-->
+<Project>
+  <PropertyGroup>
+    <!-- SDK boş değerlere derleme adını yazar; o durumda kendi değerlerimiz geçerlidir. -->
+    <Company Condition="'$(Company)' == '' Or '$(Company)' == '$(AssemblyName)'">KoyuMavi Teknoloji</Company>
+    <Website Condition="'$(Website)' == ''">aerospace.tr</Website>
+    <!-- NebulaFastVideoEncoder -> Nebula Fast Video Encoder; başka bir ad için .csproj içine Product yazılır. -->
+    <Product Condition="'$(Product)' == '' Or '$(Product)' == '$(AssemblyName)'">$([System.Text.RegularExpressions.Regex]::Replace('$(AssemblyName)', '(?%3C=[\p{Ll}\d])(?=\p{Lu})|[._-]+', ' '))</Product>
+    <BuildInfoNamespace Condition="'$(BuildInfoNamespace)' == ''">$(RootNamespace)</BuildInfoNamespace>
+    <!-- Proje adında tire gibi C#'ta geçersiz karakter varsa alt çizgi olur. -->
+    <BuildInfoNamespace>$([System.Text.RegularExpressions.Regex]::Replace('$(BuildInfoNamespace)', '[^\w.]', '_'))</BuildInfoNamespace>
+    <!-- Commit özetini aşağıda kendimiz ekliyoruz; SDK ikinci kez eklemesin. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <Target Name="GenerateBuildInfo" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo;MarkupCompilePass1;XamlPreCompile;BeforeCompile;CoreCompile" Condition="'$(MSBuildProjectExtension)' == '.csproj' And ('$(OutputType)' == 'Exe' Or '$(OutputType)' == 'WinExe' Or '$(AndroidApplication)' == 'true')">
+    <!-- git yoksa veya klasör depo değilse derleme durmaz: numara 0, commit boş kalır. -->
+    <Exec Command="git rev-list --count HEAD" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_BuildInfoCount" />
+      <Output TaskParameter="ExitCode" PropertyName="_BuildInfoExit" />
+    </Exec>
+    <Exec Condition="'$(_BuildInfoExit)' == '0'" Command="git describe --always --dirty=* --abbrev=7 --exclude=*" WorkingDirectory="$(MSBuildProjectDirectory)" ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="BuildInfoCommit" />
+    </Exec>
+    <PropertyGroup>
+      <BuildInfoNumber>0</BuildInfoNumber>
+      <BuildInfoNumber Condition="'$(_BuildInfoExit)' == '0'">$(_BuildInfoCount)</BuildInfoNumber>
+      <!-- Yalnızca gün yazılır: saat yazılsaydı her derleme baştan derlenirdi. -->
+      <BuildInfoDate>$([System.DateTime]::Now.ToString('yyyy-MM-dd'))</BuildInfoDate>
+      <BuildInfoVersion>$(VersionPrefix).$(BuildInfoNumber)</BuildInfoVersion>
+      <BuildInfoText>v$(BuildInfoVersion) ($(BuildInfoDate)</BuildInfoText>
+      <BuildInfoText Condition="'$(BuildInfoCommit)' != ''">$(BuildInfoText), $(BuildInfoCommit)</BuildInfoText>
+      <BuildInfoText Condition="'$(Configuration)' != 'Release'">$(BuildInfoText), $(Configuration)</BuildInfoText>
+      <BuildInfoText>$(BuildInfoText))</BuildInfoText>
+      <BuildInfoName>$(Product)</BuildInfoName>
+      <BuildInfoName>$(BuildInfoName) - $(Company)</BuildInfoName>
+      <BuildInfoName>$(BuildInfoName) - $(Website)</BuildInfoName>
+      <!-- .exe dosyasının Özellikler > Ayrıntılar sayfası -->
+      <FileVersion>$(BuildInfoVersion)</FileVersion>
+      <InformationalVersion>$(BuildInfoText)</InformationalVersion>
+      <AssemblyTitle>$(BuildInfoName)</AssemblyTitle>
+      <_BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</_BuildInfoFile>
+      <_BuildInfoSource>// Directory.Build.targets tarafından üretilir, elle değiştirilmez.
+namespace $(BuildInfoNamespace)%3B
+
+internal static class BuildInfo
+{
+    public const string Product = @"$(Product.Replace('"', '""'))"%3B
+    public const string Company = @"$(Company.Replace('"', '""'))"%3B
+    public const string Website = @"$(Website)"%3B
+    public const string Version = "$(BuildInfoVersion)"%3B
+    public const string Date = "$(BuildInfoDate)"%3B
+    public const string Commit = "$(BuildInfoCommit)"%3B
+    public const string Configuration = "$(Configuration)"%3B
+    /// &lt;summary&gt;Program adı - Firma - site&lt;/summary&gt;
+    public const string Name = @"$(BuildInfoName.Replace('"', '""'))"%3B
+    /// &lt;summary&gt;v1.0.0.20 (2026-12-30, abc1234)&lt;/summary&gt;
+    public const string Build = "$(BuildInfoText)"%3B
+    /// &lt;summary&gt;Pencere başlığı: ad ve derleme bilgisi&lt;/summary&gt;
+    public const string Title = Name + " - " + Build%3B
+}
+</_BuildInfoSource>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_BuildInfoFile)" Lines="$(_BuildInfoSource)" Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+    <ItemGroup>
+      <Compile Remove="$(_BuildInfoFile)" />
+      <Compile Include="$(_BuildInfoFile)" />
+      <FileWrites Include="$(_BuildInfoFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

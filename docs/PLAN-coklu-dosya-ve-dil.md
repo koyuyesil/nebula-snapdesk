@@ -206,7 +206,7 @@ Ayrıntılar:
 
 ### B4. Kontrol
 
-Küçük bir test projesi (`NebulaSimplePhotoEditor.Tests`) şunları denetler: iki dilde anahtarlar eşit mi, `{0}` yer
+Küçük bir test projesi (`NebulaSnapDesk.Tests`) şunları denetler: iki dilde anahtarlar eşit mi, `{0}` yer
 tutucuları uyuşuyor mu, XAML'deki her `{l:T}` anahtarı var mı. Aynı proje tarif geometrisini ve dosya adlandırmayı da test eder.
 
 ---

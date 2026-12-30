@@ -1,0 +1,638 @@
+﻿<Window x:Class="NebulaSnapDesk.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:NebulaSnapDesk.Localization"
+        xmlns:local="clr-namespace:NebulaSnapDesk"
+        Title="Nebula SnapDesk" Width="800" Height="600"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" AllowDrop="True" UseLayoutRounding="True"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseWheel="Window_MouseWheel"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        DragOver="Window_DragOver" Drop="Window_Drop"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <!-- Sekme: küçük resim, ad, kaydedilmemiş noktası, kapat -->
+        <DataTemplate x:Key="TabTemplate">
+            <Button Style="{StaticResource TabButton}" Click="Tab_Click" MouseDown="Tab_MouseDown"
+                    ToolTip="{Binding TabToolTip}">
+                <DockPanel Width="156">
+                    <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="4" ClipToBounds="True"
+                            BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1" VerticalAlignment="Center">
+                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" />
+                    </Border>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE711;" FontSize="9"
+                            Width="22" Height="22" ToolTip="{l:T Tab_Close}" Click="TabClose_Click" />
+                    <Ellipse x:Name="dirtyDot" DockPanel.Dock="Right" Width="6" Height="6" Margin="4,0,2,0"
+                             Fill="{DynamicResource AccentBrush}" Visibility="Hidden" />
+                    <TextBlock x:Name="reviewMark" DockPanel.Dock="Right" Text="&#xE7BA;" FontFamily="{StaticResource IconFont}"
+                               FontSize="12" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}"
+                               ToolTip="{l:T Tab_NeedsReview}" Visibility="Collapsed" />
+                    <TextBlock Text="{Binding DisplayName}" Margin="8,0,0,0" FontSize="12" FontFamily="Segoe UI"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+            </Button>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                    <Setter TargetName="dirtyDot" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding NeedsReview}" Value="True">
+                    <Setter TargetName="reviewMark" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <!-- Dış kenar boşluğu pencere gölgesine yer açar -->
+    <Grid x:Name="rootGrid" Margin="24">
+
+        <!-- Pencere gölgesi -->
+        <Border x:Name="shadowBorder" CornerRadius="10" Background="{DynamicResource FrameBackground}"
+                BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="0">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.6" Color="Black" />
+            </Border.Effect>
+        </Border>
+
+        <Border x:Name="contentBorder" Background="Transparent"
+                SizeChanged="ContentBorder_SizeChanged">
+            <!-- Araç çubukları resmin etrafında: üst / sol / sağ / alt şeritler -->
+            <Grid x:Name="layoutGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition x:Name="topRow" />
+                    <RowDefinition x:Name="tabRow" Height="0" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition x:Name="bottomRow" />
+                    <RowDefinition x:Name="statusRow" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="leftColumn" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition x:Name="rightColumn" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Pencere başlığı (docs/DESIGN.md): simge, ad ve sürüm; tema, hakkında, ayarlar, pencere düğmeleri -->
+                <DockPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="16,0,8,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <local:ThemeSwitch x:Name="themeSwitch" Margin="0,0,4,0" />
+                        <Button Style="{StaticResource WindowButton}" Content="&#xE946;" FontSize="15"
+                                ToolTip="{l:T About_Title}" Click="About_Click" />
+                        <Button Style="{StaticResource WindowButton}" Content="&#xE9CE;" FontSize="15"
+                                ToolTip="{l:T Tool_Help}" Click="Help_Click" />
+                        <Button x:Name="btnSettings" Style="{StaticResource WindowButton}" Content="&#xE713;" FontSize="15"
+                                ToolTip="{l:T Tool_Settings}" Click="Settings_Click" />
+                        <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Margin="16,1,1,1"
+                                ToolTip="{l:T Tool_Minimize}" Click="Minimize_Click" />
+                        <Button x:Name="btnMaximize" Style="{StaticResource WindowButton}" Content="&#xE922;"
+                                ToolTip="{l:T Tool_Maximize}" Click="Maximize_Click" />
+                        <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;"
+                                ToolTip="{l:T Tool_Close}" Click="Close_Click" />
+                    </StackPanel>
+                    <Image x:Name="titleIcon" Width="16" Height="16" IsHitTestVisible="False" />
+                    <TextBlock Margin="16,0,8,0" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource ChromeForeground}" IsHitTestVisible="False"><Run x:Name="titleName" /><Run
+                               x:Name="titleBuild" Foreground="{DynamicResource ChromeSecondary}" /></TextBlock>
+                </DockPanel>
+
+                <!-- Görünüm ayarları açılır paneli -->
+                <Popup x:Name="settingsPopup" PlacementTarget="{Binding ElementName=btnSettings}" Placement="Custom"
+                       StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                    <Border Style="{StaticResource FloatingPanel}" Padding="12,10" Margin="8,4,8,16" Width="300">
+                        <StackPanel>
+                            <!-- Dil adları çevrilmez: kullanıcı kendi dilini her zaman bulabilsin -->
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,0,0,4" Text="{l:T Settings_Language}" />
+                            <StackPanel x:Name="languagePanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="language"
+                                             Tag="en" Content="English" Checked="Language_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="language"
+                                             Tag="tr" Content="Türkçe" Checked="Language_Checked" />
+                            </StackPanel>
+
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,12,0,4" Text="{l:T Settings_Frame}" />
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="frameGlass" Style="{StaticResource ChipRadio}" GroupName="frame"
+                                             Tag="Glass" Content="{l:T Settings_FrameGlass}" Checked="Frame_Checked"
+                                             ToolTip="{l:T Settings_FrameGlassTip}" />
+                                <RadioButton x:Name="frameTransparent" Style="{StaticResource ChipRadio}" GroupName="frame"
+                                             Tag="Transparent" Content="{l:T Settings_FrameTransparent}" Checked="Frame_Checked"
+                                             ToolTip="{l:T Settings_FrameTransparentTip}" />
+                                <RadioButton x:Name="frameSolid" Style="{StaticResource ChipRadio}" GroupName="frame"
+                                             Tag="Solid" Content="{l:T Settings_FrameSolid}" Checked="Frame_Checked"
+                                             ToolTip="{l:T Settings_FrameSolidTip}" />
+                                <RadioButton x:Name="frameBlack" Style="{StaticResource ChipRadio}" GroupName="frame"
+                                             Tag="Black" Content="{l:T Settings_FrameBlack}" Checked="Frame_Checked"
+                                             ToolTip="{l:T Settings_FrameBlackTip}" />
+                            </StackPanel>
+
+                            <DockPanel Margin="2,12,0,0">
+                                <TextBlock x:Name="opacityValue" DockPanel.Dock="Right" Style="{StaticResource PanelLabel}"
+                                           Margin="8,0,0,0" Width="34" TextAlignment="Right" />
+                                <TextBlock Style="{StaticResource PanelLabel}" Margin="0" Text="{l:T Settings_Transparency}" />
+                            </DockPanel>
+                            <Slider x:Name="opacitySlider" Style="{StaticResource ThemedSlider}" Margin="2,2,2,0"
+                                    Minimum="0" Maximum="90" SmallChange="5" LargeChange="10"
+                                    ValueChanged="OpacitySlider_ValueChanged" />
+
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,12,0,4" Text="{l:T Settings_Tray}" />
+                            <ToggleButton x:Name="trayToggle" Style="{StaticResource ChipToggle}" HorizontalAlignment="Left"
+                                          Content="{l:T Settings_CloseToTray}" Click="TrayToggle_Click"
+                                          ToolTip="{l:T Settings_CloseToTrayTip}" />
+                            <ToggleButton x:Name="autoStartToggle" Style="{StaticResource ChipToggle}" HorizontalAlignment="Left"
+                                          Margin="0,6,0,0" Content="{l:T Settings_AutoStart}" Click="AutoStartToggle_Click"
+                                          ToolTip="{l:T Settings_AutoStartTip}" />
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
+                <!-- Ekran alıntısı mod menüsü -->
+                <Popup x:Name="snipPopup" PlacementTarget="{Binding ElementName=btnSnip}" Placement="Right"
+                       HorizontalOffset="6" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                    <Border Style="{StaticResource FloatingPanel}" Margin="4,0,16,16">
+                        <StackPanel>
+                            <Button Style="{StaticResource MenuButton}" Tag="FreeForm" Click="SnipMode_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource MenuIcon}" Text="&#xE70F;" />
+                                    <TextBlock Text="{l:T Snip_FreeForm}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource MenuButton}" Tag="Rectangle" Click="SnipMode_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource MenuIcon}" Text="&#xEF20;" />
+                                    <TextBlock Text="{l:T Snip_Rectangle}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource MenuButton}" Tag="Window" Click="SnipMode_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource MenuIcon}" Text="&#xE737;" />
+                                    <TextBlock Text="{l:T Snip_Window}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource MenuButton}" Tag="FullScreen" Click="SnipMode_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource MenuIcon}" Text="&#xE740;" />
+                                    <TextBlock Text="{l:T Snip_FullScreen}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
+                <!-- Sekme şeridi (yalnızca birden çok resim açıkken) -->
+                <DockPanel x:Name="tabStrip" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="12,0,12,6"
+                           Visibility="Collapsed">
+                    <Button x:Name="btnTabList" DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE70D;"
+                            Width="32" Height="32" FontSize="12" ToolTip="{l:T Tab_List}" Click="TabList_Click" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE710;"
+                            Width="32" Height="32" FontSize="13" Margin="4,1,1,1" ToolTip="{l:T Tool_Open}" Click="Open_Click" />
+                    <ScrollViewer x:Name="tabScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                                  Focusable="False" PreviewMouseWheel="TabScroll_MouseWheel">
+                        <ItemsControl x:Name="tabItems" ItemTemplate="{StaticResource TabTemplate}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- Toplu oran ve yön seçimi -->
+                <Popup x:Name="ratioPopup" PlacementTarget="{Binding ElementName=btnRatio}" Placement="Top"
+                       StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                    <Border Style="{StaticResource FloatingPanel}" Padding="10,8" Margin="8,16,16,6">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,0,0,4" Text="{l:T Batch_Ratio}" />
+                            <StackPanel x:Name="aspectPanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="Free" Content="{l:T Crop_Free}"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="Square" Content="1:1"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="R4x3" Content="4:3"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="R3x2" Content="3:2"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="R16x9" Content="16:9"
+                                             Checked="Aspect_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchaspect" Tag="A4" Content="A4"
+                                             Checked="Aspect_Checked" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,10,0,4" Text="{l:T Batch_Orientation}" />
+                            <StackPanel x:Name="orientationPanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchorientation" Tag="Auto" Content="{l:T Batch_Auto}"
+                                             Checked="Orientation_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchorientation" Tag="Portrait" Content="{l:T Batch_Portrait}"
+                                             Checked="Orientation_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchorientation" Tag="Landscape" Content="{l:T Batch_Landscape}"
+                                             Checked="Orientation_Checked" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="2,10,0,4" Text="{l:T Batch_Scale}" />
+                            <StackPanel x:Name="scalePanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="1" Checked="Scale_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="0.75" Checked="Scale_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="0.5" Checked="Scale_Checked" />
+                                <RadioButton Style="{StaticResource ChipRadio}" GroupName="batchscale" Tag="0.25" Checked="Scale_Checked" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+
+                <!-- Tüm sekmelerin listesi -->
+                <Popup x:Name="tabListPopup" PlacementTarget="{Binding ElementName=btnTabList}" Placement="Left"
+                       VerticalOffset="34" HorizontalOffset="40" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                    <Border Style="{StaticResource FloatingPanel}" Margin="16,4,8,16">
+                        <ScrollViewer MaxHeight="400" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl x:Name="tabListItems" ItemTemplate="{StaticResource TabTemplate}" Focusable="False" />
+                        </ScrollViewer>
+                    </Border>
+                </Popup>
+
+                <!-- Sol şerit: dosya ve düzenleme araçları -->
+                <Border Grid.Row="2" Grid.Column="0" Style="{StaticResource FloatingPanel}"
+                        HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Button x:Name="btnSnip" Style="{StaticResource ToolButton}" Content="&#xE8C6;"
+                                ToolTip="{l:T Tool_Snip}" Click="Snip_Click" />
+                        <Rectangle Style="{StaticResource PanelSeparator}" Height="1" />
+                        <Button x:Name="btnOpen" Style="{StaticResource ToolButton}" Content="&#xE8E5;"
+                                ToolTip="{l:T Tool_Open}" Click="Open_Click" />
+                        <Button x:Name="btnSave" Style="{StaticResource ToolButton}" Content="&#xE74E;"
+                                ToolTip="{l:T Tool_SaveAs}" Click="Save_Click" />
+                        <Rectangle Style="{StaticResource PanelSeparator}" Height="1" />
+                        <Button x:Name="btnUndo" Style="{StaticResource ToolButton}" Content="&#xE7A7;"
+                                ToolTip="{l:T Tool_Undo}" Click="Undo_Click" />
+                        <Button x:Name="btnRedo" Style="{StaticResource ToolButton}" Content="&#xE7A6;"
+                                ToolTip="{l:T Tool_Redo}" Click="Redo_Click" />
+                        <Rectangle Style="{StaticResource PanelSeparator}" Height="1" />
+                        <Button x:Name="btnRotateLeft" Style="{StaticResource ToolButton}" ToolTip="{l:T Tool_RotateLeft}"
+                                Click="RotateLeft_Click">
+                            <TextBlock Text="&#xE7AD;" RenderTransformOrigin="0.5,0.5">
+                                <TextBlock.RenderTransform>
+                                    <ScaleTransform ScaleX="-1" />
+                                </TextBlock.RenderTransform>
+                            </TextBlock>
+                        </Button>
+                        <Button x:Name="btnRotateRight" Style="{StaticResource ToolButton}" Content="&#xE7AD;"
+                                ToolTip="{l:T Tool_RotateRight}" Click="RotateRight_Click" />
+                        <Button x:Name="btnFlip" Style="{StaticResource ToolButton}" Content="&#xE8AB;"
+                                ToolTip="{l:T Tool_Flip}" Click="Flip_Click" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Sağ şerit: resim araçları -->
+                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource FloatingPanel}"
+                        HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Button x:Name="btnCrop" Style="{StaticResource ToolButton}" Content="&#xE7A8;"
+                                ToolTip="{l:T Tool_Crop}" Click="Crop_Click" />
+                        <Button x:Name="btnPerspective" Style="{StaticResource ToolButton}" Content="&#xE809;"
+                                ToolTip="{l:T Tool_Perspective}"
+                                Click="Perspective_Click" />
+                        <Button x:Name="btnMarkup" Style="{StaticResource ToolButton}" Content="&#xE76D;"
+                                ToolTip="{l:T Tool_Markup}" Click="Markup_Click" />
+                        <Button x:Name="btnResize" Style="{StaticResource ToolButton}" Content="&#xE740;"
+                                ToolTip="{l:T Tool_Resize}" Click="Resize_Click" />
+                        <Button x:Name="btnEnhance" Style="{StaticResource ToolButton}" Content="&#xE706;"
+                                ToolTip="{l:T Tool_Enhance}"
+                                Click="Enhance_Click" />
+                        <Rectangle Style="{StaticResource PanelSeparator}" Height="1" />
+                        <Button x:Name="btnFit" Style="{StaticResource ToolButton}" Content="&#xE9A6;"
+                                ToolTip="{l:T Tool_Fit}" Click="Fit_Click" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Orta: resim sahnesi -->
+                <Border x:Name="stage" Grid.Row="2" Grid.Column="1" Background="{DynamicResource StageBackground}"
+                        CornerRadius="8" ClipToBounds="True"
+                        SizeChanged="Stage_SizeChanged"
+                        MouseDown="Stage_MouseDown" MouseMove="Stage_MouseMove" MouseUp="Stage_MouseUp">
+                    <Grid>
+                        <!-- Resim yokken: şeffaf "SELECT IMAGE" alanı -->
+                        <Border x:Name="placeholder" Background="#01000000" Cursor="Hand"
+                                MouseLeftButtonDown="Placeholder_MouseLeftButtonDown"
+                                ToolTip="{l:T Empty_Tip}">
+                            <Grid Margin="22">
+                                <Rectangle x:Name="placeholderFrame" RadiusX="14" RadiusY="14"
+                                           Stroke="{DynamicResource InputBorder}" StrokeThickness="2" StrokeDashArray="6 5" />
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock x:Name="placeholderText" Text="{l:T Empty_Title}"
+                                               FontFamily="{StaticResource ArtisticFont}" FontSize="76"
+                                               Foreground="{StaticResource NebulaGradient}" Opacity="0.55"
+                                               HorizontalAlignment="Center" TextAlignment="Center">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.7"
+                                                              Color="#FF7C4DFF" />
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+                                    <TextBlock Text="{l:T Empty_Hint}"
+                                               Foreground="{DynamicResource ChromeMuted}" FontSize="12" Margin="0,4,0,0"
+                                               HorizontalAlignment="Center" />
+                                    <TextBlock Text="{l:T Empty_OrSnip}" Foreground="{DynamicResource ChromeSecondary}"
+                                               FontSize="13" Margin="0,26,0,8" HorizontalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Style="{StaticResource SnipButton}" Tag="FreeForm" Click="SnipMode_Click"
+                                                ToolTip="{l:T Snip_FreeForm}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource SnipIcon}" Text="&#xE70F;" />
+                                                <TextBlock Text="{l:T Snip_FreeFormShort}" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource SnipButton}" Tag="Rectangle" Click="SnipMode_Click"
+                                                ToolTip="{l:T Snip_RectangleTip}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource SnipIcon}" Text="&#xEF20;" />
+                                                <TextBlock Text="{l:T Snip_RectangleShort}" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource SnipButton}" Tag="Window" Click="SnipMode_Click"
+                                                ToolTip="{l:T Snip_Window}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource SnipIcon}" Text="&#xE737;" />
+                                                <TextBlock Text="{l:T Snip_WindowShort}" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource SnipButton}" Tag="FullScreen" Click="SnipMode_Click"
+                                                ToolTip="{l:T Snip_FullScreen}">
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource SnipIcon}" Text="&#xE740;" />
+                                                <TextBlock Text="{l:T Snip_FullScreenShort}" HorizontalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock Text="{l:T Empty_SnipHint}"
+                                               Foreground="{DynamicResource ChromeMuted}" FontSize="11" Margin="0,8,0,0"
+                                               HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Konum, yakınlaştırma/kaydırma ile koddan (imageTranslate) belirlenir.
+                             Canvas, sahneden büyük resmi yerleşim aşamasında kırpmaz. -->
+                        <Canvas>
+                        <Grid x:Name="imageHost">
+                            <Grid.RenderTransform>
+                                <TranslateTransform x:Name="imageTranslate" />
+                            </Grid.RenderTransform>
+                            <Image x:Name="imageControl" Stretch="Fill"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   SizeChanged="ImageControl_SizeChanged" />
+
+                            <!-- Kırpma katmanı -->
+                            <Canvas x:Name="cropCanvas" Visibility="Collapsed" Background="Transparent"
+                                    Cursor="Cross"
+                                    MouseLeftButtonDown="CropCanvas_MouseLeftButtonDown"
+                                    MouseMove="CropCanvas_MouseMove"
+                                    MouseLeftButtonUp="CropCanvas_MouseLeftButtonUp">
+                                <Path x:Name="cropMask" Fill="#A6000000" IsHitTestVisible="False" />
+                                <Path x:Name="cropGrid" Stroke="#70FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+                                <Rectangle x:Name="cropFrame" Stroke="White" StrokeThickness="1.5" Fill="Transparent"
+                                           Cursor="SizeAll" Tag="move" />
+                                <Border x:Name="cropSizeLabel" Background="#CC000000" CornerRadius="4" Padding="6,2"
+                                        IsHitTestVisible="False">
+                                    <TextBlock x:Name="cropSizeText" Foreground="White" FontSize="11" />
+                                </Border>
+                            </Canvas>
+
+                            <!-- Perspektif düzeltme katmanı -->
+                            <Canvas x:Name="perspectiveCanvas" Visibility="Collapsed" Background="Transparent"
+                                    Cursor="Cross"
+                                    MouseLeftButtonDown="PerspectiveCanvas_MouseLeftButtonDown"
+                                    MouseMove="PerspectiveCanvas_MouseMove"
+                                    MouseLeftButtonUp="PerspectiveCanvas_MouseLeftButtonUp">
+                                <Path x:Name="perspectiveMask" Fill="#99000000" IsHitTestVisible="False" />
+                                <Path x:Name="perspectiveGrid" Stroke="#55FFFFFF" StrokeThickness="1" IsHitTestVisible="False" />
+                                <Path x:Name="perspectiveOutline" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"
+                                      IsHitTestVisible="False" />
+                            </Canvas>
+
+                            <!-- İşaretleme katmanı: çizgiler resim pikselinde tutulur, inkScale ile ekrana ölçeklenir -->
+                            <Canvas x:Name="markupCanvas" Visibility="Collapsed" Background="Transparent" ClipToBounds="True"
+                                    MouseLeftButtonDown="MarkupCanvas_MouseLeftButtonDown"
+                                    MouseMove="MarkupCanvas_MouseMove"
+                                    MouseLeftButtonUp="MarkupCanvas_MouseLeftButtonUp">
+                                <Canvas x:Name="inkLayer" IsHitTestVisible="False">
+                                    <Canvas.RenderTransform>
+                                        <ScaleTransform x:Name="inkScale" />
+                                    </Canvas.RenderTransform>
+                                </Canvas>
+                                <Ellipse x:Name="eraserCursor" Width="20" Height="20" Stroke="{DynamicResource AccentBrush}"
+                                         StrokeThickness="1.5" Fill="#33FFFFFF" IsHitTestVisible="False" Visibility="Collapsed" />
+                            </Canvas>
+                        </Grid>
+                        </Canvas>
+                    </Grid>
+                </Border>
+
+                <!-- Durum çubuğu (docs/DESIGN.md): solda durum, ortada ilerleme, sağda resim boyutu ve yakınlaştırma -->
+                <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Padding="16,0" BorderThickness="0,1,0,0"
+                        BorderBrush="{DynamicResource ChromeBorder}">
+                    <DockPanel TextElement.FontSize="12" TextElement.Foreground="{DynamicResource ChromeSecondary}">
+                        <TextBlock x:Name="sizeText" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0" />
+                        <ProgressBar DockPanel.Dock="Right" Width="160" Height="4" VerticalAlignment="Center" Margin="16,0,0,0"
+                                     Visibility="{Binding Visibility, ElementName=busyOverlay}"
+                                     IsIndeterminate="{Binding IsIndeterminate, ElementName=busyProgress}"
+                                     Maximum="{Binding Maximum, ElementName=busyProgress}" Value="{Binding Value, ElementName=busyProgress, Mode=OneWay}"
+                                     Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource InputBorder}" BorderThickness="0" />
+                        <TextBlock x:Name="infoText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </Border>
+
+                <!-- Kısa bilgi mesajı (ör. "Panoya kopyalandı") -->
+                <Border x:Name="toast" Grid.Row="2" Grid.Column="1" Style="{StaticResource FloatingPanel}"
+                        HorizontalAlignment="Center" VerticalAlignment="Top" Margin="12" Padding="14,7"
+                        IsHitTestVisible="False" Opacity="0">
+                    <!-- Uzun ipuçları dar pencerede kesilmesin, alt satıra geçsin -->
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock x:Name="toastText" Foreground="{DynamicResource ChromeForeground}" FontSize="12"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </DockPanel>
+                </Border>
+
+                <!-- Alt şerit -->
+                <Grid Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3">
+
+                    <!-- Toplu işlem: ayarlar kaydedene kadar resme işlenmez -->
+                    <Border x:Name="batchPanel" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Margin="12,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel x:Name="scopePanel" Orientation="Horizontal">
+                                <RadioButton x:Name="scopeAll" Style="{StaticResource ChipRadio}" GroupName="batchscope"
+                                             Content="{l:T Batch_ScopeAll}" ToolTip="{l:T Batch_ScopeAllTip}" Checked="Scope_Checked" />
+                                <RadioButton x:Name="scopeThis" Style="{StaticResource ChipRadio}" GroupName="batchscope"
+                                             Content="{l:T Batch_ScopeThis}" ToolTip="{l:T Batch_ScopeThisTip}" Checked="Scope_Checked" />
+                                <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            </StackPanel>
+                            <Button x:Name="btnRatio" Style="{StaticResource TextButton}" ToolTip="{l:T Batch_RatioTip}" Click="Ratio_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7A8;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="ratioText" Margin="7,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="&#xE70E;" FontFamily="{StaticResource IconFont}" FontSize="9" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <ToggleButton x:Name="batchPerspective" Style="{StaticResource ChipToggle}" Content="{l:T Batch_Perspective}"
+                                          ToolTip="{l:T Batch_PerspectiveTip}" Click="BatchPerspective_Click" />
+                            <ToggleButton x:Name="batchWhiten" Style="{StaticResource ChipToggle}" Content="{l:T Batch_Whiten}"
+                                          ToolTip="{l:T Batch_WhitenTip}" Click="BatchWhiten_Click" Margin="4,1,1,1" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <ToggleButton x:Name="batchPreview" Style="{StaticResource ChipToggle}" Content="{l:T Batch_Preview}"
+                                          ToolTip="{l:T Batch_PreviewTip}" Click="BatchPreview_Click" />
+                            <StackPanel x:Name="saveAllPanel" Orientation="Horizontal">
+                                <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                                <Button x:Name="btnSaveAll" Style="{StaticResource TextButton}" ToolTip="{l:T SaveAll_Tip}"
+                                        Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}"
+                                        Click="SaveAll_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Kırpma seçenekleri -->
+                    <Border x:Name="cropPanel" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Margin="12,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource ChipRadio}" GroupName="ratio" Tag="free" Content="{l:T Crop_Free}"
+                                         IsChecked="True" x:Name="ratioFree" Checked="Ratio_Checked" />
+                            <RadioButton Style="{StaticResource ChipRadio}" GroupName="ratio" Tag="orig" Content="{l:T Crop_Original}"
+                                         Checked="Ratio_Checked" />
+                            <RadioButton Style="{StaticResource ChipRadio}" GroupName="ratio" Tag="1:1" Content="1:1"
+                                         Checked="Ratio_Checked" />
+                            <RadioButton Style="{StaticResource ChipRadio}" GroupName="ratio" Tag="4:3" Content="4:3"
+                                         Checked="Ratio_Checked" />
+                            <RadioButton Style="{StaticResource ChipRadio}" GroupName="ratio" Tag="3:2" Content="3:2"
+                                         Checked="Ratio_Checked" />
+                            <RadioButton Style="{StaticResource ChipRadio}" GroupName="ratio" Tag="16:9" Content="16:9"
+                                         Checked="Ratio_Checked" />
+                            <RadioButton Style="{StaticResource ChipRadio}" GroupName="ratio" Tag="A4" Content="A4"
+                                         Checked="Ratio_Checked" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <Button x:Name="btnOrientation" Style="{StaticResource ToolButton}" Content="&#xE7AD;"
+                                    Width="32" Height="32" FontSize="14"
+                                    ToolTip="{l:T Crop_Orientation}" Click="Orientation_Click" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <Button Style="{StaticResource AccentToolButton}" Content="&#xE8FB;" ToolTip="{l:T Action_Apply}" Click="ApplyCrop_Click" />
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE711;" Width="32" Height="32"
+                                    ToolTip="{l:T Action_Cancel}" Click="CancelMode_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Perspektif seçenekleri -->
+                    <Border x:Name="perspectivePanel" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Margin="12,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource PanelLabel}" Margin="10,0,8,0"
+                                       Text="{l:T Perspective_Hint}" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <Button Style="{StaticResource TextButton}" Content="{l:T Perspective_Detect}"
+                                    ToolTip="{l:T Perspective_DetectTip}" Click="PerspectiveDetect_Click" />
+                            <Button Style="{StaticResource TextButton}" Content="{l:T Perspective_Reset}"
+                                    ToolTip="{l:T Perspective_ResetTip}" Click="PerspectiveReset_Click" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <Button Style="{StaticResource AccentToolButton}" Content="&#xE8FB;" ToolTip="{l:T Perspective_Apply}"
+                                    Click="ApplyPerspective_Click" />
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE711;" Width="32" Height="32"
+                                    ToolTip="{l:T Action_Cancel}" Click="CancelMode_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- İşaretleme seçenekleri -->
+                    <Border x:Name="markupPanel" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Margin="12,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="toolPen" Style="{StaticResource IconRadio}" GroupName="marktool" Tag="Pen"
+                                         Content="&#xE76D;" ToolTip="{l:T Markup_Pen}" IsChecked="True" Checked="MarkTool_Checked" />
+                            <RadioButton x:Name="toolHighlighter" Style="{StaticResource IconRadio}" GroupName="marktool" Tag="Highlighter"
+                                         Content="&#xE7E6;" ToolTip="{l:T Markup_Highlighter}" Checked="MarkTool_Checked" />
+                            <RadioButton x:Name="toolEraser" Style="{StaticResource IconRadio}" GroupName="marktool" Tag="Eraser"
+                                         Content="&#xE75C;" ToolTip="{l:T Markup_Eraser}" Checked="MarkTool_Checked" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <StackPanel x:Name="swatchPanel" Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FFE81123" ToolTip="{l:T Color_Red}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FFFF8000" ToolTip="{l:T Color_Orange}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FFFFFF00" ToolTip="{l:T Color_Yellow}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FF00FF00" ToolTip="{l:T Color_NeonGreen}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FF10893E" ToolTip="{l:T Color_Green}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FF00FFFF" ToolTip="{l:T Color_Cyan}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FF0063B1" ToolTip="{l:T Color_Blue}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FFFF00FF" ToolTip="{l:T Color_Magenta}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FF000000" ToolTip="{l:T Color_Black}" Checked="Swatch_Checked" />
+                                <RadioButton Style="{StaticResource SwatchRadio}" GroupName="markcolor" Background="#FFFFFFFF" ToolTip="{l:T Color_White}" Checked="Swatch_Checked" />
+                            </StackPanel>
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <RadioButton x:Name="thinPen" Style="{StaticResource IconRadio}" GroupName="markwidth" Tag="2" ToolTip="{l:T Markup_Thin}" Checked="MarkWidth_Checked">
+                                <Ellipse Width="4" Height="4" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                            </RadioButton>
+                            <RadioButton x:Name="mediumPen" Style="{StaticResource IconRadio}" GroupName="markwidth" Tag="4" ToolTip="{l:T Markup_Medium}" IsChecked="True" Checked="MarkWidth_Checked">
+                                <Ellipse Width="8" Height="8" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                            </RadioButton>
+                            <RadioButton x:Name="thickPen" Style="{StaticResource IconRadio}" GroupName="markwidth" Tag="8" ToolTip="{l:T Markup_Thick}" Checked="MarkWidth_Checked">
+                                <Ellipse Width="13" Height="13" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                            </RadioButton>
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <Button x:Name="btnUndoStroke" Style="{StaticResource ToolButton}" Content="&#xE7A7;" Width="32" Height="32"
+                                    FontSize="14" ToolTip="{l:T Markup_UndoStroke}" Click="UndoStroke_Click" />
+                            <Button Style="{StaticResource AccentToolButton}" Content="&#xE8FB;" ToolTip="{l:T Action_Apply}"
+                                    Click="ApplyMarkup_Click" />
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE711;" Width="32" Height="32"
+                                    ToolTip="{l:T Action_Cancel}" Click="CancelMode_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Yeniden boyutlandırma seçenekleri -->
+                    <Border x:Name="resizePanel" Style="{StaticResource FloatingPanel}" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Margin="12,0" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource PanelLabel}" Text="{l:T Resize_WidthShort}" ToolTip="{l:T Resize_Width}" />
+                            <TextBox x:Name="txtWidth" Style="{StaticResource NumberBox}" TextChanged="ResizeWidth_TextChanged" />
+                            <Button x:Name="btnLockRatio" Style="{StaticResource ToolButton}" Content="&#xE71B;"
+                                    Width="32" Height="32" FontSize="14" Margin="4,0"
+                                    ToolTip="{l:T Resize_LockRatio}" Click="LockRatio_Click" />
+                            <TextBlock Style="{StaticResource PanelLabel}" Text="{l:T Resize_HeightShort}" ToolTip="{l:T Resize_Height}" />
+                            <TextBox x:Name="txtHeight" Style="{StaticResource NumberBox}" TextChanged="ResizeHeight_TextChanged" />
+                            <TextBlock Style="{StaticResource PanelLabel}" Text="px" />
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <StackPanel x:Name="resizePercentPanel" Orientation="Horizontal">
+                            <Button Style="{StaticResource TextButton}" Tag="0.25" Click="ResizePercent_Click" />
+                            <Button Style="{StaticResource TextButton}" Tag="0.5" Click="ResizePercent_Click" />
+                            <Button Style="{StaticResource TextButton}" Tag="0.75" Click="ResizePercent_Click" />
+                            <Button Style="{StaticResource TextButton}" Tag="1.5" Click="ResizePercent_Click" />
+                            <Button Style="{StaticResource TextButton}" Tag="2" Click="ResizePercent_Click" />
+                            </StackPanel>
+                            <Rectangle Style="{StaticResource PanelSeparator}" Width="1" />
+                            <Button Style="{StaticResource AccentToolButton}" Content="&#xE8FB;" ToolTip="{l:T Action_Apply}" Click="ApplyResize_Click" />
+                            <Button Style="{StaticResource ToolButton}" Content="&#xE711;" Width="32" Height="32"
+                                    ToolTip="{l:T Action_Cancel}" Click="CancelMode_Click" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Klavye kısayolları (F1) -->
+        <Border x:Name="helpOverlay" Background="#66000000" Visibility="Collapsed"
+                MouseLeftButtonDown="HelpOverlay_MouseLeftButtonDown">
+            <Border Style="{StaticResource FloatingPanel}" Padding="22,16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{l:T Help_Title}" FontFamily="{StaticResource ArtisticFont}" FontSize="30"
+                               Foreground="{StaticResource NebulaGradient}" Margin="0,0,0,8" />
+                    <Grid x:Name="helpGrid" />
+                    <TextBlock Text="{l:T Help_CloseHint}" Foreground="{DynamicResource ChromeMuted}"
+                               FontSize="11" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- İşlem göstergesi -->
+        <Border x:Name="busyOverlay" Style="{StaticResource FloatingPanel}" Padding="20,14"
+                HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="busyText" Foreground="{DynamicResource ChromeForeground}" FontSize="13" HorizontalAlignment="Center" />
+                <ProgressBar x:Name="busyProgress" IsIndeterminate="True" Width="180" Height="4" Margin="0,10,0,0"
+                             Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource InputBorder}" BorderThickness="0" />
+                <Button x:Name="busyCancelButton" Style="{StaticResource TextButton}" Content="{l:T Action_Cancel}" Margin="0,10,0,0"
+                        HorizontalAlignment="Center" Visibility="Collapsed" Click="BusyCancel_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
