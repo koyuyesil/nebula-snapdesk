@@ -288,6 +288,7 @@ namespace NebulaSimplePhotoEditor
                     ("Ctrl+C / Ctrl+V", Loc.T("Help_CopyPaste")),
                     ("← / →", Loc.T("Help_Folder")),
                     ("Ctrl+Tab / Ctrl+W", Loc.T("Help_Tabs")),
+                    ("Ctrl+Shift+W", Loc.T("Tab_CloseAllLong")),
                 }),
                 (Loc.T("Help_Snip"), new[]
                 {

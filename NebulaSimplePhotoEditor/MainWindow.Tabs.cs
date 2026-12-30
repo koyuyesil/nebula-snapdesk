@@ -238,6 +238,25 @@ namespace NebulaSimplePhotoEditor
                 UpdateUi();
         }
 
+        /// <summary>Tüm resimleri kapatıp boş ekrana döner; kaydedilmemiş değişiklik varsa önce sorar.</summary>
+        private void CloseAllDocuments()
+        {
+            if (isBusy || document == null || !ConfirmCloseAll())
+                return;
+            tabListPopup.IsOpen = false;
+            documents.Clear();
+            UpdateTabLayout();
+            ShowPlaceholder();
+        }
+
+        private void CloseAll_Click(object sender, RoutedEventArgs e) => CloseAllDocuments();
+
+        private void CloseImage_Click(object sender, RoutedEventArgs e)
+        {
+            if (document != null)
+                CloseDocument(document);
+        }
+
         /// <summary>Belge kaydedilmemişse gösterip sorar. Devam edilebilirse true döner.</summary>
         private bool ConfirmClose(ImageDocument doc)
         {

@@ -192,6 +192,8 @@
                 <!-- Sekme şeridi (yalnızca birden çok resim açıkken) -->
                 <DockPanel x:Name="tabStrip" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="12,0,12,6"
                            Visibility="Collapsed">
+                    <Button x:Name="btnCloseAll" DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="{l:T Tab_CloseAll}"
+                            Margin="4,1,1,1" ToolTip="{l:T Tab_CloseAllTip}" Click="CloseAll_Click" />
                     <Button x:Name="btnTabList" DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE70D;"
                             Width="32" Height="32" FontSize="12" ToolTip="{l:T Tab_List}" Click="TabList_Click" />
                     <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Content="&#xE710;"
@@ -269,6 +271,8 @@
                                 ToolTip="{l:T Tool_Open}" Click="Open_Click" />
                         <Button x:Name="btnSave" Style="{StaticResource ToolButton}" Content="&#xE74E;"
                                 ToolTip="{l:T Tool_SaveAs}" Click="Save_Click" />
+                        <Button x:Name="btnCloseImage" Style="{StaticResource ToolButton}" Content="&#xE711;"
+                                ToolTip="{l:T Tool_CloseImage}" Click="CloseImage_Click" />
                         <Rectangle Style="{StaticResource PanelSeparator}" Height="1" />
                         <Button x:Name="btnUndo" Style="{StaticResource ToolButton}" Content="&#xE7A7;"
                                 ToolTip="{l:T Tool_Undo}" Click="Undo_Click" />

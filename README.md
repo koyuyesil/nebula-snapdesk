@@ -47,7 +47,8 @@ Press **F1** in the app to see them.
 | Ctrl+C / Ctrl+V | Copy / paste |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
-| Ctrl+W · middle-click the tab | Close tab |
+| Ctrl+W · middle-click the tab | Close tab or image |
+| Ctrl+Shift+W | Close all tabs |
 | ← / → | Previous / next tab; with a single image, previous / next image in the folder |
 | Enter | Apply; with Perspective on, confirm the corners and go to the next ⚠ tab |
 | Esc | Cancel |

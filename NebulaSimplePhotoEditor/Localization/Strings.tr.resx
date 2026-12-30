@@ -248,4 +248,8 @@
   <data name="Batch_Scale" xml:space="preserve"><value>Boyut</value></data>
   <data name="Toast_AllTabs" xml:space="preserve"><value>Tüm sekmelere uygulandı: {0}</value></data>
   <data name="Help_RotateAll" xml:space="preserve"><value>Aynısı tüm sekmelerde</value></data>
+  <data name="Tool_CloseImage" xml:space="preserve"><value>Resmi kapat (Ctrl+W)</value></data>
+  <data name="Tab_CloseAll" xml:space="preserve"><value>Tümünü kapat</value></data>
+  <data name="Tab_CloseAllTip" xml:space="preserve"><value>Tüm sekmeleri kapat (Ctrl+Shift+W)</value></data>
+  <data name="Tab_CloseAllLong" xml:space="preserve"><value>Tüm sekmeleri kapat</value></data>
 </root>
