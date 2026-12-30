@@ -815,6 +815,7 @@ namespace NebulaSnapDesk
         {
             bool has = HasImage;
             btnSave.IsEnabled = has;
+            btnCloseImage.IsEnabled = has;
             btnUndo.IsEnabled = document?.CanUndo == true;
             btnRedo.IsEnabled = document?.CanRedo == true;
             btnRotateLeft.IsEnabled = has;
@@ -1600,7 +1601,9 @@ namespace NebulaSnapDesk
             if (ctrl && !helpOverlay.IsVisible && document != null && e.Key is (Key.Tab or Key.W))
             {
                 e.Handled = true;
-                if (e.Key == Key.W)
+                if (e.Key == Key.W && shift)
+                    CloseAllDocuments();
+                else if (e.Key == Key.W)
                     CloseDocument(document);
                 else
                     NextTab(shift ? -1 : 1);

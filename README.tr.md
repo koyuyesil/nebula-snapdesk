@@ -49,7 +49,8 @@ Uygulamada **F1** ile de görebilirsiniz.
 | Ctrl+C / Ctrl+V | Kopyala / yapıştır |
 | Ctrl+Z / Ctrl+Y | Geri al / yinele |
 | Ctrl+Tab / Ctrl+Shift+Tab | Sonraki / önceki sekme |
-| Ctrl+W · sekmeye orta tık | Sekmeyi kapat |
+| Ctrl+W · sekmeye orta tık | Sekmeyi / resmi kapat |
+| Ctrl+Shift+W | Tüm sekmeleri kapat |
 | ← / → | Önceki / sonraki sekme; tek resimde klasördeki önceki / sonraki resim |
 | Enter | Uygula; Perspektif açıkken köşeleri onayla ve sonraki ⚠ sekmeye geç |
 | Esc | İptal |

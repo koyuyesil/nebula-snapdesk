@@ -257,4 +257,8 @@
   <data name="About_DotNet" xml:space="preserve"><value>Runtime and interface</value></data>
   <data name="Tray_Status" xml:space="preserve"><value>Ready</value></data>
   <data name="Dialog_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Tool_CloseImage" xml:space="preserve"><value>Close image (Ctrl+W)</value></data>
+  <data name="Tab_CloseAll" xml:space="preserve"><value>Close all</value></data>
+  <data name="Tab_CloseAllTip" xml:space="preserve"><value>Close all tabs (Ctrl+Shift+W)</value></data>
+  <data name="Tab_CloseAllLong" xml:space="preserve"><value>Close all tabs</value></data>
 </root>
