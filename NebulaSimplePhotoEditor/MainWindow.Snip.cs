@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using NebulaSimplePhotoEditor.Localization;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -30,7 +31,6 @@ namespace NebulaSimplePhotoEditor
                 exit: ExitApplication);
             trayToggle.IsChecked = settings.CloseToTray;
             autoStartToggle.IsChecked = AutoStart.IsEnabled;
-            BuildHelp();
 
             SourceInitialized += (_, _) =>
             {
@@ -97,7 +97,7 @@ namespace NebulaSimplePhotoEditor
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ekran alıntısı alınamadı:\n{ex.Message}", "Nebula", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageDialog.Show(null, Loc.F("Msg_SnipFailed", ex.Message), "Nebula", MessageBoxImage.Error);
             }
             finally
             {
@@ -107,13 +107,17 @@ namespace NebulaSimplePhotoEditor
             if (result != null)
             {
                 ShowFromTray();
-                LoadUntitled(result, $"Ekran alıntısı {DateTime.Now:yyyy-MM-dd HHmmss}", copyToClipboard: true);
+                LoadUntitled(result, Loc.F("File_Screenshot", TimeStamp()), copyToClipboard: true);
             }
             else if (wasShown)
             {
                 ShowFromTray();
             }
         }
+
+        /// <summary>Dosya adında kullanılabilen, dilden bağımsız zaman damgası.</summary>
+        private static string TimeStamp() =>
+            DateTime.Now.ToString("yyyy-MM-dd HHmmss", System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>Piksel / DIP oranı (sistem DPI).</summary>
         private double DeviceScale()
@@ -144,8 +148,8 @@ namespace NebulaSimplePhotoEditor
             FitWindowToImage(keepCenter: false);
             UpdateUi();
             ShowToast(copyToClipboard
-                ? "Ekran alıntısı panoya kopyalandı · M: işaretle · Ctrl+S: kaydet"
-                : "Panodan yapıştırıldı");
+                ? Loc.T("Toast_SnipCopied")
+                : Loc.T("Toast_Pasted"));
         }
 
         #endregion
@@ -157,7 +161,7 @@ namespace NebulaSimplePhotoEditor
             if (current == null)
                 return;
             if (TrySetClipboard(current))
-                ShowToast("Resim panoya kopyalandı");
+                ShowToast(Loc.T("Toast_Copied"));
         }
 
         private static bool TrySetClipboard(BitmapSource bitmap)
@@ -190,13 +194,13 @@ namespace NebulaSimplePhotoEditor
                     return;
                 }
                 if (Clipboard.ContainsImage() && Clipboard.GetImage() is BitmapSource image)
-                    LoadUntitled(ImageProcessor.ToOpaqueIfInvisible(image), $"Yapıştırılan {DateTime.Now:yyyy-MM-dd HHmmss}", copyToClipboard: false);
+                    LoadUntitled(ImageProcessor.ToOpaqueIfInvisible(image), Loc.F("File_Pasted", TimeStamp()), copyToClipboard: false);
                 else
-                    ShowToast("Panoda resim yok");
+                    ShowToast(Loc.T("Toast_ClipboardEmpty"));
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Yapıştırılamadı:\n{ex.Message}", "Nebula", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageDialog.Show(this, Loc.F("Msg_PasteFailed", ex.Message), "Nebula", MessageBoxImage.Warning);
             }
         }
 
@@ -220,8 +224,8 @@ namespace NebulaSimplePhotoEditor
             Hide();
             if (!settings.TrayHintShown)
             {
-                tray?.ShowBalloon("Nebula tepside çalışıyor",
-                    "Simgeye tıklayarak ya da Ctrl+PrtSc ile ekran alıntısı alabilirsiniz. Çıkmak için sağ tık › Çıkış.");
+                tray?.ShowBalloon(Loc.T("Tray_BalloonTitle"),
+                    Loc.T("Tray_BalloonText"));
                 settings.TrayHintShown = true;
                 settings.Save();
             }
@@ -259,7 +263,7 @@ namespace NebulaSimplePhotoEditor
             }
             catch (Exception ex)
             {
-                ShowToast("Başlangıç ayarı kaydedilemedi: " + ex.Message);
+                ShowToast(Loc.F("Toast_AutoStartFailed", ex.Message));
             }
             autoStartToggle.IsChecked = AutoStart.IsEnabled;
         }
@@ -292,40 +296,40 @@ namespace NebulaSimplePhotoEditor
         {
             (string Group, (string Keys, string Action)[] Items)[] groups =
             {
-                ("Dosya", new[]
+                (Loc.T("Help_File"), new[]
                 {
-                    ("Ctrl+O · resme çift tık", "Resim aç"),
-                    ("Ctrl+S", "Farklı kaydet"),
-                    ("Ctrl+C / Ctrl+V", "Kopyala / yapıştır"),
-                    ("← / →", "Klasördeki önceki / sonraki"),
+                    (Loc.T("Help_OpenKeys"), Loc.T("Help_Open")),
+                    ("Ctrl+S", Loc.T("Help_SaveAs")),
+                    ("Ctrl+C / Ctrl+V", Loc.T("Help_CopyPaste")),
+                    ("← / →", Loc.T("Help_Folder")),
                 }),
-                ("Ekran alıntısı", new[]
+                (Loc.T("Help_Snip"), new[]
                 {
-                    ("Ctrl+N", "Yeni alıntı (son mod)"),
-                    ("Ctrl+PrtSc", "Her yerden alıntı"),
-                    ("1 · 2 · 3 · 4", "Serbest · dikdörtgen · pencere · tam ekran"),
-                    ("Tepsi simgesi", "Tıkla: alıntı · sağ tık: menü"),
+                    ("Ctrl+N", Loc.T("Help_NewSnip")),
+                    ("Ctrl+PrtSc", Loc.T("Help_SnipAnywhere")),
+                    ("1 · 2 · 3 · 4", Loc.T("Help_SnipModes")),
+                    (Loc.T("Help_TrayKeys"), Loc.T("Help_TrayAction")),
                 }),
-                ("Düzenleme", new[]
+                (Loc.T("Help_Edit"), new[]
                 {
-                    ("Ctrl+Z / Ctrl+Y", "Geri al / yinele"),
-                    ("C · P · B · E", "Kırp · perspektif · boyut · renk"),
-                    ("L / R · H", "Sola / sağa döndür · çevir"),
-                    ("Enter / Esc", "Uygula / iptal"),
+                    ("Ctrl+Z / Ctrl+Y", Loc.T("Help_UndoRedo")),
+                    ("C · P · B · E", Loc.T("Help_EditTools")),
+                    ("L / R · H", Loc.T("Help_RotateFlip")),
+                    ("Enter / Esc", Loc.T("Help_ApplyCancel")),
                 }),
-                ("İşaretleme (M)", new[]
+                (Loc.T("Help_Markup"), new[]
                 {
-                    ("K · V · S", "Kalem · vurgulayıcı · silgi"),
-                    ("1 · 2 · 3", "İnce · orta · kalın"),
-                    ("Shift + sürükle", "Yatay / dikey düz çizgi"),
-                    ("Ctrl+Z", "Son çizgiyi geri al"),
+                    ("K · V · S", Loc.T("Help_MarkTools")),
+                    ("1 · 2 · 3", Loc.T("Help_MarkWidths")),
+                    (Loc.T("Help_ShiftDragKeys"), Loc.T("Help_ShiftDrag")),
+                    ("Ctrl+Z", Loc.T("Help_UndoStroke")),
                 }),
-                ("Görünüm", new[]
+                (Loc.T("Help_View"), new[]
                 {
-                    ("Tekerlek · + / −", "Yakınlaştır / uzaklaştır"),
-                    ("F · Ctrl+0 / Ctrl+1", "Sığdır / %100"),
-                    ("Sürükle · orta tuş", "Kaydır"),
-                    ("F11 · çerçeveye çift tık", "Tam ekran"),
+                    (Loc.T("Help_ZoomKeys"), Loc.T("Help_Zoom")),
+                    ("F · Ctrl+0 / Ctrl+1", Loc.T("Help_FitActual")),
+                    (Loc.T("Help_PanKeys"), Loc.T("Help_Pan")),
+                    (Loc.T("Help_FullScreenKeys"), Loc.T("Help_FullScreen")),
                 }),
             };
 

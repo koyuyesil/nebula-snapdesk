@@ -5,16 +5,42 @@ VisualStudioVersion = 17.8.34511.84
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NebulaSimplePhotoEditor", "NebulaSimplePhotoEditor\NebulaSimplePhotoEditor.csproj", "{47D4CAE3-A22B-43AA-9799-47D506650B2C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NebulaSimplePhotoEditor.Tests", "NebulaSimplePhotoEditor.Tests\NebulaSimplePhotoEditor.Tests.csproj", "{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
 		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Debug|x64.Build.0 = Debug|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Debug|x86.Build.0 = Debug|Any CPU
 		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Release|x64.ActiveCfg = Release|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Release|x64.Build.0 = Release|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Release|x86.ActiveCfg = Release|Any CPU
+		{47D4CAE3-A22B-43AA-9799-47D506650B2C}.Release|x86.Build.0 = Release|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Debug|x64.Build.0 = Debug|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Debug|x86.Build.0 = Debug|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Release|x64.ActiveCfg = Release|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Release|x64.Build.0 = Release|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Release|x86.ActiveCfg = Release|Any CPU
+		{4F425DE4-CEB2-4C34-BC49-8B5468AC9F5C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

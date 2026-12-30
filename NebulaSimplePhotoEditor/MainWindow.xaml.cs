@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using NebulaSimplePhotoEditor.Localization;
+using Microsoft.Win32;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
@@ -96,6 +97,7 @@ namespace NebulaSimplePhotoEditor
             CreateQuadHandles();
             InitializeAppearance();
             InitializeTrayAndShortcuts();
+            InitializeLanguage();
             ShowPlaceholder();
 
             Loaded += (_, _) =>
@@ -142,7 +144,7 @@ namespace NebulaSimplePhotoEditor
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Resim yüklenemedi:\n{ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageDialog.Show(this, Loc.F("Msg_LoadFailed", ex.Message), Loc.T("Msg_Error"), MessageBoxImage.Error);
             }
         }
 
@@ -166,7 +168,7 @@ namespace NebulaSimplePhotoEditor
             string extensions = string.Join(";", ImageProcessor.SupportedExtensions.Select(e => "*" + e));
             var dialog = new OpenFileDialog
             {
-                Filter = $"Resim dosyaları ({extensions})|{extensions}|Tüm dosyalar (*.*)|*.*"
+                Filter = $"{Loc.T("File_Images")} ({extensions})|{extensions}|{Loc.T("File_All")} (*.*)|*.*"
             };
             if (currentPath != null)
                 dialog.InitialDirectory = Path.GetDirectoryName(currentPath);
@@ -180,7 +182,7 @@ namespace NebulaSimplePhotoEditor
             if (current == null)
                 return false;
 
-            string name = currentPath != null ? Path.GetFileNameWithoutExtension(currentPath) + "_duzenlenmis" : untitledName ?? "resim";
+            string name = currentPath != null ? Path.GetFileNameWithoutExtension(currentPath) + Loc.T("File_EditedSuffix") : untitledName ?? Loc.T("File_DefaultName");
             string ext = currentPath != null ? Path.GetExtension(currentPath).ToLowerInvariant() : ".png";
             var dialog = new SaveFileDialog
             {
@@ -213,7 +215,7 @@ namespace NebulaSimplePhotoEditor
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Kaydedilemedi:\n{ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageDialog.Show(this, Loc.F("Msg_SaveFailed", ex.Message), Loc.T("Msg_Error"), MessageBoxImage.Error);
                 return false;
             }
         }
@@ -224,10 +226,7 @@ namespace NebulaSimplePhotoEditor
             if (!IsDirty)
                 return true;
 
-            var result = MessageBox.Show(this,
-                "Kaydedilmemiş değişiklikler var. Kaydetmek ister misiniz?",
-                "Nebula", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-            return result switch
+            return MessageDialog.AskToSave(this, Loc.T("Msg_Unsaved")) switch
             {
                 MessageBoxResult.Yes => SaveAs(),
                 MessageBoxResult.No => true,
@@ -309,7 +308,7 @@ namespace NebulaSimplePhotoEditor
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"İşlem başarısız:\n{ex.Message}", "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageDialog.Show(this, Loc.F("Msg_OperationFailed", ex.Message), Loc.T("Msg_Error"), MessageBoxImage.Error);
             }
             finally
             {
@@ -670,7 +669,7 @@ namespace NebulaSimplePhotoEditor
                 ApplyAppearance(resizeWindow: false);   // tam ekran: opak, gölgesiz, köşesiz
                 SetWindowBounds(workArea.Left, workArea.Top, workArea.Width, workArea.Height);
                 btnMaximize.Content = "";
-                btnMaximize.ToolTip = "Önceki boyut (F11 · çerçeveye çift tıklayın)";
+                UpdateMaximizeToolTip();
                 zoom = targetZoom = FitZoom();
                 viewOffset = default;
                 ApplyView();
@@ -680,7 +679,7 @@ namespace NebulaSimplePhotoEditor
                 isMaximized = false;
                 ApplyAppearance(resizeWindow: false);   // pencere: seçilen çerçeve (ör. buzlu cam)
                 btnMaximize.Content = "";
-                btnMaximize.ToolTip = "Ekranı kapla (F11 · çerçeveye çift tıklayın)";
+                UpdateMaximizeToolTip();
                 Point center = new(restoreBounds.Left + restoreBounds.Width / 2, restoreBounds.Top + restoreBounds.Height / 2);
                 if (Displayed != null)
                     FitWindowToImage(keepCenter: true, center);
@@ -727,7 +726,7 @@ namespace NebulaSimplePhotoEditor
         {
             const int WM_SETTINGCHANGE = 0x001A;
             const int WM_DWMCOLORIZATIONCOLORCHANGED = 0x0320;
-            if ((msg == WM_SETTINGCHANGE || msg == WM_DWMCOLORIZATIONCOLORCHANGED) && settings.Theme == ThemeMode.System)
+            if ((msg == WM_SETTINGCHANGE || msg == WM_DWMCOLORIZATIONCOLORCHANGED) && settings.Theme == AppTheme.System)
                 Dispatcher.BeginInvoke(() => ApplyAppearance(resizeWindow: false));
             return IntPtr.Zero;
         }
@@ -776,7 +775,7 @@ namespace NebulaSimplePhotoEditor
         private void SyncSettingsUi()
         {
             syncingSettingsUi = true;
-            (settings.Theme switch { ThemeMode.Light => themeLight, ThemeMode.Dark => themeDark, _ => themeSystem })
+            (settings.Theme switch { AppTheme.Light => themeLight, AppTheme.Dark => themeDark, _ => themeSystem })
                 .IsChecked = true;
             (settings.Frame switch
             {
@@ -787,7 +786,9 @@ namespace NebulaSimplePhotoEditor
             }).IsChecked = true;
             opacitySlider.Value = settings.Transparency;
             opacitySlider.IsEnabled = settings.Frame is FrameMode.Glass or FrameMode.Transparent;
-            opacityValue.Text = $"%{settings.Transparency}";
+            foreach (RadioButton radio in languagePanel.Children.OfType<RadioButton>())
+                radio.IsChecked = (string)radio.Tag == Loc.Language;
+            opacityValue.Text = Loc.Percent(settings.Transparency);
             syncingSettingsUi = false;
         }
 
@@ -809,7 +810,7 @@ namespace NebulaSimplePhotoEditor
         private void Theme_Checked(object sender, RoutedEventArgs e)
         {
             if (syncingSettingsUi || sender is not RadioButton { Tag: string tag } ||
-                !Enum.TryParse(tag, out ThemeMode theme))
+                !Enum.TryParse(tag, out AppTheme theme))
                 return;
             settings.Theme = theme;
             SettingsChanged();
@@ -875,12 +876,12 @@ namespace NebulaSimplePhotoEditor
         {
             if (current == null)
             {
-                infoText.Text = "Resim yok";
+                infoText.Text = Loc.T("Info_NoImage");
                 return;
             }
             string fileName = DisplayName;
             string position = imageFiles.Count > 1 && currentIndex >= 0 ? $"   ·   {currentIndex + 1}/{imageFiles.Count}" : "";
-            infoText.Text = $"{(IsDirty ? "• " : "")}{fileName}   ·   {current.PixelWidth} × {current.PixelHeight}   ·   %{zoom * 100:0}{position}";
+            infoText.Text = $"{(IsDirty ? "• " : "")}{fileName}   ·   {current.PixelWidth} × {current.PixelHeight}   ·   {Loc.Percent(zoom * 100)}{position}";
         }
 
         private void EnterMode(EditMode newMode)
@@ -902,7 +903,7 @@ namespace NebulaSimplePhotoEditor
                 cropRatioFlipped = false;
                 ratioFree.IsChecked = true;
                 UpdateCropVisuals();
-                ShowToast("Kenarları ve köşeleri sürükleyin · Enter: kırp · Esc: iptal");
+                ShowToast(Loc.T("Toast_Crop"));
             }
             else if (newMode == EditMode.Resize)
             {
@@ -913,12 +914,12 @@ namespace NebulaSimplePhotoEditor
                 btnLockRatio.Tag = lockResizeRatio ? "active" : null;
                 txtWidth.Focus();
                 txtWidth.SelectAll();
-                ShowToast("Genişlik veya yükseklik yazın · Enter: uygula · Esc: iptal");
+                ShowToast(Loc.T("Toast_Resize"));
             }
             else if (newMode == EditMode.Perspective)
             {
                 SetQuad(ImageProcessor.DetectDocument(current) ?? DefaultQuad());
-                ShowToast("Köşeleri belgenin köşelerine sürükleyin · Enter: düzelt · Esc: iptal");
+                ShowToast(Loc.T("Toast_Perspective"));
             }
             else if (newMode == EditMode.Markup)
             {
@@ -1239,8 +1240,7 @@ namespace NebulaSimplePhotoEditor
                     Stroke = Brushes.White,
                     StrokeThickness = 2,
                     Cursor = Cursors.SizeAll,
-                    Tag = i,
-                    ToolTip = new[] { "Sol üst", "Sağ üst", "Sağ alt", "Sol alt" }[i]
+                    Tag = i
                 };
                 quadHandles[i] = handle;
                 perspectiveCanvas.Children.Add(handle);
@@ -1355,13 +1355,12 @@ namespace NebulaSimplePhotoEditor
             Point[] corners = ImageProcessor.OrderCorners(quadPx);
             if (!ImageProcessor.IsConvexQuad(corners))
             {
-                MessageBox.Show(this, "Köşeler geçerli bir dörtgen oluşturmuyor. Köşeleri belgenin dört köşesine yerleştirin.",
-                    "Perspektif düzelt", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageDialog.Show(this, Loc.T("Msg_InvalidQuad"), Loc.T("Title_Perspective"), MessageBoxImage.Warning);
                 return;
             }
 
             ExitMode();
-            await RunBusyAsync("Perspektif düzeltiliyor…", src => ImageProcessor.PerspectiveCorrect(src, corners), refit: true);
+            await RunBusyAsync(Loc.T("Busy_Perspective"), src => ImageProcessor.PerspectiveCorrect(src, corners), refit: true);
         }
 
         private void Perspective_Click(object sender, RoutedEventArgs e) => EnterMode(EditMode.Perspective);
@@ -1376,8 +1375,7 @@ namespace NebulaSimplePhotoEditor
             if (detected != null)
                 SetQuad(detected);
             else
-                MessageBox.Show(this, "Belge kenarları otomatik bulunamadı. Köşeleri elle yerleştirin.",
-                    "Perspektif düzelt", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageDialog.Show(this, Loc.T("Msg_DetectFailed"), Loc.T("Title_Perspective"), MessageBoxImage.Information);
         }
 
         #endregion
@@ -1432,15 +1430,14 @@ namespace NebulaSimplePhotoEditor
             if (!int.TryParse(txtWidth.Text, out int w) || !int.TryParse(txtHeight.Text, out int h) ||
                 w < 1 || h < 1 || w > 30000 || h > 30000 || (long)w * h > 200_000_000)
             {
-                MessageBox.Show(this, "Geçerli bir boyut girin (1 - 30000 px).", "Yeniden boyutlandır",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageDialog.Show(this, Loc.T("Msg_InvalidSize"), Loc.T("Title_Resize"), MessageBoxImage.Warning);
                 return;
             }
 
             ExitMode();
             if (w == current.PixelWidth && h == current.PixelHeight)
                 return;
-            await RunBusyAsync("Yeniden boyutlandırılıyor…", src => ImageProcessor.Resize(src, w, h), refit: true);
+            await RunBusyAsync(Loc.T("Busy_Resize"), src => ImageProcessor.Resize(src, w, h), refit: true);
         }
 
         #endregion
@@ -1486,7 +1483,7 @@ namespace NebulaSimplePhotoEditor
         private async Task EnhanceAsync()
         {
             ExitMode();
-            await RunBusyAsync("Belge rengi geliştiriliyor…", ImageProcessor.EnhanceDocument, refit: false);
+            await RunBusyAsync(Loc.T("Busy_Enhance"), ImageProcessor.EnhanceDocument, refit: false);
         }
 
         private void Fit_Click(object sender, RoutedEventArgs e) => FitWindowToImage(keepCenter: true);

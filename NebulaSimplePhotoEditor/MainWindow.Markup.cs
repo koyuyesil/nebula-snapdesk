@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using NebulaSimplePhotoEditor.Localization;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -52,7 +53,7 @@ namespace NebulaSimplePhotoEditor
             UpdateInkScale();
             SyncMarkupUi();
             // Uzun ipucu: varsayılandan 1 sn fazla ekranda kalır
-            ShowToast("K kalem · V vurgulayıcı · S silgi · 1/2/3 kalınlık · Shift: düz çizgi · Enter: uygula", extraMs: 1000);
+            ShowToast(Loc.T("Toast_Markup"), extraMs: 1000);
         }
 
         private void EndMarkup()
@@ -103,9 +104,9 @@ namespace NebulaSimplePhotoEditor
             if (changed)
                 ShowToast(tool switch
                 {
-                    MarkTool.Highlighter => "Vurgulayıcı (V) · Shift: düz çizgi · 1/2/3 kalınlık · Ctrl+Z: son çizgiyi geri al",
-                    MarkTool.Eraser => "Silgi (S) · dokunduğunuz çizgiyi siler · Ctrl+Z: geri al",
-                    _ => "Kalem (K) · Shift: düz çizgi · 1/2/3 kalınlık · Ctrl+Z: son çizgiyi geri al"
+                    MarkTool.Highlighter => Loc.T("Toast_Highlighter"),
+                    MarkTool.Eraser => Loc.T("Toast_Eraser"),
+                    _ => Loc.T("Toast_Pen")
                 });
         }
 
@@ -352,7 +353,7 @@ namespace NebulaSimplePhotoEditor
 
             ExitMode();
             ApplyEdit(result, refit: false);
-            ShowToast("İşaretler resme eklendi · Ctrl+Z ile geri alabilirsiniz");
+            ShowToast(Loc.T("Toast_MarkupApplied"));
         }
 
         #endregion

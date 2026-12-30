@@ -1,6 +1,6 @@
 # NebulaSimplePhotoEditor
 
-Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 8) resim görüntüleyici / düzenleyici.
+Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 10) resim görüntüleyici / düzenleyici.
 
 ## Özellikler
 
@@ -8,6 +8,7 @@ Penceresiz, gölgeli ve yüzen araç çubuklarına sahip hafif bir WPF (.NET 8) 
 - **Boş ekran**: Resim yokken şeffaf, gradyanlı "SELECT IMAGE" yazısı (Gabriola); tıklayınca dosya seçilir, dosya sürüklenip bırakılabilir.
 - **Sol araç çubuğu**: Aç, farklı kaydet, geri al / yinele, sola / sağa döndür, yatay çevir.
 - **Üst şerit**: Görünüm ayarları (⚙), küçült, ekranı kapla, kapat pencere butonları.
+- **Dil**: İngilizce (varsayılan) ve Türkçe; ayarlardan yeniden başlatmadan değiştirilir.
 - **Tema ve çerçeve**: Açık / koyu / sistem teması. Sistem modunda Windows'un açık/koyu ayarı ve vurgu rengi kullanılır, değişince anında uyar. Çerçeve: buzlu cam (arkası bulanık, temaya / vurgu rengine göre renkli; varsayılan), şeffaf, opak ya da siyah; saydamlık ayarlanabilir. Tam ekranda çerçeve her zaman opaktır. Ayarlar `%AppData%\NebulaSimplePhotoEditor\settings.json` dosyasında saklanır.
 - **Pencere resme uyar**: Yakınlaştırınca pencere büyür, uzaklaştırınca küçülür; görünen pencere en fazla ekran genişliğinin %80'i ve ekran yüksekliği kadar olur, sonrasında yakınlaştırma pencere içinde sürer.
 - **Sağ araç çubuğu**: Kırp, perspektif düzelt, yeniden boyutlandır, rengi geliştir ve ekrana sığdır.

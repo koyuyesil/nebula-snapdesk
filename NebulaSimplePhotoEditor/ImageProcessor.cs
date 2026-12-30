@@ -368,7 +368,7 @@ namespace NebulaSimplePhotoEditor
                 for (int r = col + 1; r < 8; r++)
                     if (Math.Abs(a[r, col]) > Math.Abs(a[pivot, col])) pivot = r;
                 if (Math.Abs(a[pivot, col]) < 1e-12)
-                    throw new InvalidOperationException("Köşeler geçerli bir dörtgen oluşturmuyor.");
+                    throw new InvalidOperationException(Localization.Loc.T("Msg_InvalidQuad"));
                 if (pivot != col)
                     for (int k = 0; k < 9; k++) (a[col, k], a[pivot, k]) = (a[pivot, k], a[col, k]);
 

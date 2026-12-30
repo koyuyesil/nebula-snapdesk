@@ -1,3 +1,4 @@
+using NebulaSimplePhotoEditor.Localization;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
@@ -23,7 +24,6 @@ namespace NebulaSimplePhotoEditor
             notifyIcon = new Forms.NotifyIcon
             {
                 Icon = icon,
-                Text = "Nebula · Tıkla: ekran alıntısı (Ctrl+PrtSc)",
                 Visible = true
             };
             notifyIcon.MouseClick += (_, e) =>
@@ -34,6 +34,9 @@ namespace NebulaSimplePhotoEditor
                     ShowMenu(currentMode(), m => snip(m), show, open, settings, exit);
             };
         }
+
+        /// <summary>Simgenin ipucu metnini geçerli dile çevirir (menü her açılışta yeniden oluşturulur).</summary>
+        public void RefreshLanguage() => notifyIcon.Text = Loc.T("Tray_IconTip");
 
         private void ShowMenu(SnipMode current, Action<SnipMode> snip, Action show, Action open, Action settings, Action exit)
         {

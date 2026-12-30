@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using NebulaSimplePhotoEditor.Localization;
+using Microsoft.Win32;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -7,15 +8,18 @@ using System.Windows.Media;
 
 namespace NebulaSimplePhotoEditor
 {
-    internal enum ThemeMode { System, Light, Dark }
+    internal enum AppTheme { System, Light, Dark }
 
     internal enum FrameMode { Glass, Transparent, Solid, Black }
 
     /// <summary>Kalıcı görünüm ayarları (%AppData%\NebulaSimplePhotoEditor\settings.json).</summary>
     internal sealed class AppSettings
     {
-        public ThemeMode Theme { get; set; } = ThemeMode.System;
+        public AppTheme Theme { get; set; } = AppTheme.System;
         public FrameMode Frame { get; set; } = FrameMode.Glass;
+
+        /// <summary>Arayüz dili (<see cref="Loc.Languages"/>); varsayılan İngilizce.</summary>
+        public string Language { get; set; } = Loc.DefaultLanguage;
 
         /// <summary>Buzlu cam / şeffaf çerçevede saydamlık yüzdesi (0 = opak, 90 = neredeyse görünmez).</summary>
         public int Transparency { get; set; } = 45;
@@ -46,6 +50,7 @@ namespace NebulaSimplePhotoEditor
                 if (File.Exists(FilePath) &&
                     JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), JsonOptions) is { } loaded)
                 {
+                    loaded.Language = Loc.Normalize(loaded.Language);
                     loaded.Transparency = Math.Clamp(loaded.Transparency, 0, 90);
                     return loaded;
                 }
@@ -115,8 +120,8 @@ namespace NebulaSimplePhotoEditor
 
         public static bool IsLight(AppSettings settings) => settings.Theme switch
         {
-            ThemeMode.Light => true,
-            ThemeMode.Dark => false,
+            AppTheme.Light => true,
+            AppTheme.Dark => false,
             _ => SystemUsesLightTheme()
         };
 
@@ -124,7 +129,7 @@ namespace NebulaSimplePhotoEditor
         public static double Apply(AppSettings settings, bool maximized)
         {
             bool light = IsLight(settings);
-            bool system = settings.Theme == ThemeMode.System;
+            bool system = settings.Theme == AppTheme.System;
             Color accent = system ? SystemAccentColor() : Color.FromRgb(0x3D, 0x8B, 0xFD);
 
             // Çerçeve ve resim sahnesi

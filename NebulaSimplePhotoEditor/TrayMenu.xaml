@@ -1,6 +1,7 @@
 <Window x:Class="NebulaSimplePhotoEditor.TrayMenu"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:NebulaSimplePhotoEditor.Localization"
         xmlns:local="clr-namespace:NebulaSimplePhotoEditor"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
@@ -123,31 +124,31 @@
                 <StackPanel>
                     <!-- Sıra ve numaralar alıntı ekranındaki 1-4 tuşlarıyla aynı -->
                     <Button x:Name="snipFreeForm" Style="{StaticResource TrayItem}" Tag="&#xE70F;" local:TrayMenu.Hint="1"
-                            Content="Serbest biçim alıntı" Click="Snip_Click" />
+                            Content="{l:T Snip_FreeForm}" Click="Snip_Click" />
                     <Button x:Name="snipRectangle" Style="{StaticResource TrayItem}" Tag="&#xEF20;" local:TrayMenu.Hint="2"
-                            Content="Dikdörtgen alıntı" Click="Snip_Click" />
+                            Content="{l:T Snip_Rectangle}" Click="Snip_Click" />
                     <Button x:Name="snipWindow" Style="{StaticResource TrayItem}" Tag="&#xE737;" local:TrayMenu.Hint="3"
-                            Content="Pencere alıntısı" Click="Snip_Click" />
+                            Content="{l:T Snip_Window}" Click="Snip_Click" />
                     <Button x:Name="snipFullScreen" Style="{StaticResource TrayItem}" Tag="&#xE740;" local:TrayMenu.Hint="4"
-                            Content="Tam ekran alıntısı" Click="Snip_Click" />
+                            Content="{l:T Snip_FullScreen}" Click="Snip_Click" />
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource TrayCard}">
                 <StackPanel>
                     <Button Style="{StaticResource TrayItem}" Tag="&#xE8A7;" local:TrayMenu.Hint="G"
-                            Content="Nebula'yı göster" Click="Show_Click" />
+                            Content="{l:T Tray_Show}" Click="Show_Click" />
                     <Button Style="{StaticResource TrayItem}" Tag="&#xE8E5;" local:TrayMenu.Hint="O"
-                            Content="Resim aç…" Click="Open_Click" />
+                            Content="{l:T Tray_Open}" Click="Open_Click" />
                 </StackPanel>
             </Border>
             <DockPanel LastChildFill="False">
                 <TextBlock DockPanel.Dock="Left" Text="Ctrl+PrtSc" Foreground="{DynamicResource ChromeMuted}"
                            FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0"
-                           ToolTip="Her yerden son kullanılan modla (•) alıntı" />
+                           ToolTip="{l:T Tray_HotkeyTip}" />
                 <Button DockPanel.Dock="Right" Style="{StaticResource TrayIconButton}" Content="&#xE7E8;"
-                        ToolTip="Çıkış (Q)" Click="Exit_Click" />
+                        ToolTip="{l:T Tray_Exit}" Click="Exit_Click" />
                 <Button DockPanel.Dock="Right" Style="{StaticResource TrayIconButton}" Content="&#xE713;"
-                        ToolTip="Ayarlar (A)" Click="Settings_Click" />
+                        ToolTip="{l:T Tray_Settings}" Click="Settings_Click" />
             </DockPanel>
         </StackPanel>
     </Border>

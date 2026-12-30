@@ -1,3 +1,4 @@
+using NebulaSimplePhotoEditor.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -105,10 +106,10 @@ namespace NebulaSimplePhotoEditor
             var panel = new StackPanel { Orientation = Orientation.Horizontal };
             (SnipMode Mode, string Glyph, string Text)[] modes =
             {
-                (SnipMode.FreeForm, "", "Serbest biçim"),
-                (SnipMode.Rectangle, "", "Dikdörtgen"),
-                (SnipMode.Window, "", "Pencere"),
-                (SnipMode.FullScreen, "", "Tam ekran"),
+                (SnipMode.FreeForm, "", Loc.T("Snip_FreeFormMode")),
+                (SnipMode.Rectangle, "", Loc.T("Snip_RectangleShort")),
+                (SnipMode.Window, "", Loc.T("Snip_WindowShort")),
+                (SnipMode.FullScreen, "", Loc.T("Snip_FullScreenShort")),
             };
             for (int i = 0; i < modes.Length; i++)
             {
@@ -130,7 +131,7 @@ namespace NebulaSimplePhotoEditor
             hint.Margin = new Thickness(8, 0, 8, 0);
             panel.Children.Add(hint);
 
-            var cancel = new Button { Style = (Style)FindResource("ToolButton"), Content = "", Width = 32, Height = 32, ToolTip = "İptal (Esc)" };
+            var cancel = new Button { Style = (Style)FindResource("ToolButton"), Content = "", Width = 32, Height = 32, ToolTip = Loc.T("Action_Cancel") };
             cancel.Click += (_, _) => Close();
             panel.Children.Add(cancel);
 
@@ -164,10 +165,10 @@ namespace NebulaSimplePhotoEditor
 
         private void UpdateHint() => hint.Text = mode switch
         {
-            SnipMode.FreeForm => "Alıntılamak istediğiniz alanın çevresini çizin",
-            SnipMode.Window => "Alıntılamak istediğiniz pencereye tıklayın",
-            _ => "Alıntılamak istediğiniz alanı sürükleyerek seçin"
-        } + "  ·  Esc: iptal";
+            SnipMode.FreeForm => Loc.T("Snip_HintFreeForm"),
+            SnipMode.Window => Loc.T("Snip_HintWindow"),
+            _ => Loc.T("Snip_HintRectangle")
+        } + "  ·  " + Loc.T("Snip_HintCancel");
 
         private void SetMode(SnipMode newMode)
         {
