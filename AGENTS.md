@@ -27,6 +27,7 @@ Buradan aşağısı bütün Nebula projelerinde aynıdır. Birinde değişirse �
 | Proje klasörü | `NebulaSnapDesk` | `NebulaFastVideoEncoder` | `src/NebulaQr.App/Platforms/Windows` |
 | Sürüm, başlık, ClickOnce ayarı | `Directory.Build.targets` (depo kökü, aynen) | aynı dosya | aynı dosya |
 | Yüklü uygulamalar simgesi | `ClickOnceEntry.cs` (aynen) | aynı dosya | aynı dosya |
+| Veri klasörü | `DataFolder.cs` (aynen) | `DataFolder.cs` (Core projesi) | aynı dosya |
 | Tepsi simgesi ve menüsü | `TrayIcon.cs`, `TrayMenu.xaml` | `TrayIcon.cs`, `TrayPanel*.cs`, `TrayLook.cs` | `TrayIcon.cs`, `TrayMenu.cs`, `TrayLook.cs`, `TrayController.cs` |
 | Tema | `ThemeManager.cs`, `ThemeSwitch.cs` | `ThemeSwitch.cs` | `ThemeSwitch.cs` |
 | Hakkında | `AboutDialog.cs` | `MainWindow.About.cs` | `AboutDialog.cs` |
@@ -63,6 +64,22 @@ Buradan aşağısı bütün Nebula projelerinde aynıdır. Birinde değişirse �
 - Tepsi menüsü SnapDesk'inkinin görünümündedir. Gri Windows menüsü (`ContextMenuStrip`) kullanılmaz.
 - Hakkında: simge, ad, sürüm, kısa açıklama, bağlantılar, lisanslar.
 - Yeni ekran yazarken mevcut projedeki karşılığına bak ve aynı görünümü koru.
+
+### Veri klasörleri ve kayıt defteri
+
+| Ne | Nerede |
+|---|---|
+| Program dosyaları | `%LOCALAPPDATA%\Apps\2.0` (ClickOnce kurar; buraya veri yazılmaz) |
+| Ayarlar ve veriler | `%LOCALAPPDATA%\Nebula\<Program>`, `DataFolder.Open` ile |
+| FFmpeg | `%USERPROFILE%\.ffmpeg` |
+| Geçici dosyalar | `%TEMP%\nebula-*`; iş bitince silinir |
+| Windows ile başlatma | `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` |
+
+- ClickOnce'ın kendi veri klasörü kullanılmaz: program kaldırılınca silinir.
+- Program çalışma dizinine güvenmez; kendi dosyalarını `AppContext.BaseDirectory` ile bulur.
+- Başlangıç kaydındaki yolu yalnızca ClickOnce ile kurulan kopya günceller.
+- MAUI'de Windows klasörünün adı `Package.appxmanifest` içindeki `PublisherDisplayName` ve `ApplicationId` değerlerinden gelir. Şablondaki "User Name" bırakılmaz.
+- Testler gerçek ayarlara dokunmaz (`NEBULA_DATA`).
 
 ### ClickOnce ve release
 

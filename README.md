@@ -74,4 +74,4 @@ dotnet run --project NebulaSnapDesk
 dotnet test
 ```
 
-Settings are stored in `%AppData%\NebulaSnapDesk\settings.json`. The look shared by the Nebula apps is described in [docs/DESIGN.md](docs/DESIGN.md) (Turkish). To add a language, translate `Localization/Strings.resx` as `Strings.<code>.resx`, then add the code to `Loc.Languages` and a button to the settings in `MainWindow.xaml`.
+Settings are stored in `%LOCALAPPDATA%\Nebula\SnapDesk\settings.json`. The look shared by the Nebula apps is described in [docs/DESIGN.md](docs/DESIGN.md) (Turkish). To add a language, translate `Localization/Strings.resx` as `Strings.<code>.resx`, then add the code to `Loc.Languages` and a button to the settings in `MainWindow.xaml`.

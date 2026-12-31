@@ -31,9 +31,10 @@ namespace NebulaSnapDesk
                 key.DeleteValue(ValueName, throwOnMissingValue: false);
         }
 
-        /// <summary>Uygulama taşındıysa kayıttaki yolu güncel tutar.</summary>
+        /// <summary>ClickOnce her güncellemeyi yeni klasöre kurar; kayıttaki yol onu izler. Geliştirme kopyası kayda dokunmaz.</summary>
         public static void RefreshPath()
         {
+            if (Environment.ProcessPath?.Contains(@"\Apps\2.0\", StringComparison.OrdinalIgnoreCase) != true) return;
             try
             {
                 using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);

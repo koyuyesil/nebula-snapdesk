@@ -41,7 +41,7 @@ namespace NebulaSnapDesk
         /// <summary>NEBULA_DATA ortam değişkeni denemelerin kullanıcı ayarlarına dokunmamasını sağlar.</summary>
         private static readonly string FilePath = Path.Combine(
             Environment.GetEnvironmentVariable("NEBULA_DATA") ??
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NebulaSnapDesk"), "settings.json");
+            Nebula.Common.DataFolder.Open("SnapDesk", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NebulaSnapDesk")), "settings.json");
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
