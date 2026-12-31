@@ -75,4 +75,34 @@ internal static class BuildInfo
       <FileWrites Include="$(_BuildInfoFile)" />
     </ItemGroup>
   </Target>
+
+  <!-- ClickOnce sürümü programın sürümünü izler: v1.0.0.33 -> 1.0.33.*; yıldızın yerine profildeki yayın sayısı gelir. -->
+  <Target Name="ClickOnceVersion" BeforeTargets="_DeploymentComputeClickOnceManifestInfo;GenerateDeploymentManifest;_CopyFilesToPublishFolder" DependsOnTargets="GenerateBuildInfo" Condition="'$(PublishProtocol)' == 'ClickOnce'">
+    <PropertyGroup>
+      <ApplicationVersion>$([System.Version]::Parse('$(VersionPrefix)').ToString(2)).$(BuildInfoNumber).*</ApplicationVersion>
+    </PropertyGroup>
+  </Target>
+
+  <!-- setup.exe eksik ortak paketleri üreticinin sitesinden indirip kurar. Visual Studio'da hazır tanımı olmayanlar tools\bootstrapper klasöründedir;
+       üretici yalnızca tek klasöre baktığı için hepsi obj altında birleştirilir. -->
+  <Target Name="ClickOncePrerequisites" BeforeTargets="_DeploymentGenerateBootstrapper" Condition="'$(PublishProtocol)' == 'ClickOnce' And '$(BootstrapperEnabled)' == 'true'">
+    <PropertyGroup>
+      <_SetupSdk>$(MSBuildProgramFiles32)\Microsoft SDKs\ClickOnce Bootstrapper\</_SetupSdk>
+      <_SetupNet>$(MSBuildExtensionsPath)\Microsoft\VisualStudio\BootstrapperPackages\net10desktopruntime_x64\</_SetupNet>
+      <_SetupOut>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)bootstrapper\</_SetupOut>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_SetupNet)product.xml')" Text="Visual Studio'da .NET 10 kurulum tanımı yok: $(_SetupNet)" />
+    <ItemGroup>
+      <_SetupFile Include="$(_SetupSdk)Engine\**" Base="Engine" />
+      <_SetupFile Include="$(_SetupSdk)Schemas\**" Base="Schemas" />
+      <_SetupFile Include="$(_SetupNet)**" Base="Packages\net10desktopruntime_x64" />
+      <_SetupFile Include="$(MSBuildThisFileDirectory)tools\bootstrapper\**" Base="Packages" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_SetupOut)" />
+    <Copy SourceFiles="@(_SetupFile)" DestinationFiles="@(_SetupFile->'$(_SetupOut)%(Base)\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy Condition="Exists('$(_SetupOut)Packages\aspnetcore10_x64')" SourceFiles="$(_SetupNet)NetCoreCheck.exe" DestinationFolder="$(_SetupOut)Packages\aspnetcore10_x64" />
+    <PropertyGroup>
+      <GenerateBootstrapperSdkPath>$(_SetupOut)</GenerateBootstrapperSdkPath>
+    </PropertyGroup>
+  </Target>
 </Project>

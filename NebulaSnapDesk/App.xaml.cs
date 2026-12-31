@@ -9,6 +9,7 @@ namespace NebulaSnapDesk
         {
             base.OnStartup(e);
             AutoStart.RefreshPath();
+            Nebula.Common.ClickOnceEntry.RefreshIcon(BuildInfo.Product);
 
             var window = new MainWindow();
             MainWindow = window;
